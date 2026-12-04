@@ -50,7 +50,7 @@ Jaime builds and runs everything inside AWS. Tick a box (`[x]`) only when it wor
 - [x] **Phase F – Load test:** `flask seed-load-test` / `flask clean-load-test`; `loadtest/locustfile.py` (login with CSRF, weighted browse/search/register+cancel tasks, failure report); `loadtest/README.md`; local run 20 users × 60 s → 466 requests, 0 failures
 - [x] **Phase G – Docs:** README "Features" section, screenshot placeholders (`docs/screenshots/README.md`), local page addresses, load-test section; AI use log updated; `docs/handoff-jaime.md` unchanged (nothing in the AWS contract changed)
 - [ ] **Screenshots to take myself** → `evidence/nuha/`: concurrency experiment (safe + naive), home page, event detail, check-in success, dashboard, Locust summary; and the 4 README screenshots → `docs/screenshots/`
-- [ ] Phase H – Final verification
+- [x] **Phase H – Final verification (2026-12-05):** 84 tests pass; concurrency experiment `--mode safe` → CORRECT (10 of 10, 50 attempts); release zip builds and contains `app/static/`; every page loads as admin and as a student, `/health` 200; `git status` clean, no `.env` / `instance/` / `build/` / keys committed; footer line unchanged; no AI attribution in commits
 
 ## 4. Hand-off to Jaime for AWS 🔄
 
