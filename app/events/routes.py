@@ -6,6 +6,7 @@ from flask_login import current_user, login_required
 from sqlalchemy import select
 
 from ..auth.decorators import admin_required
+from .. import storage
 from ..extensions import db
 from ..models import Event
 from ..registrations.service import status_for
@@ -37,6 +38,8 @@ def create():
         event = Event(created_by=current_user.id)
         _fill(event, form)
         db.session.add(event)
+        db.session.flush()  # gives the event its id, used in the poster's S3 key
+        _store_poster(event, form)
         db.session.commit()
         flash("Event created.", "success")
         return redirect(url_for("events.detail", event_id=event.id))
@@ -50,6 +53,7 @@ def edit(event_id):
     form = EventForm(obj=event, seats_taken=event.seats_taken)
     if form.validate_on_submit():
         _fill(event, form)
+        _store_poster(event, form)
         db.session.commit()
         flash("Event updated.", "success")
         return redirect(url_for("events.detail", event_id=event.id))
@@ -60,8 +64,10 @@ def edit(event_id):
 @admin_required
 def delete(event_id):
     event = db.get_or_404(Event, event_id)
+    poster_key = event.poster_key
     db.session.delete(event)
     db.session.commit()
+    storage.delete(poster_key)
     flash(f"Deleted “{event.title}” and its registrations.", "info")
     return redirect(url_for("events.list_events"))
 
@@ -72,3 +78,16 @@ def _fill(event, form):
     event.venue = form.venue.data.strip()
     event.starts_at = form.starts_at.data
     event.capacity = form.capacity.data
+
+
+def _store_poster(event, form):
+    file = form.poster.data
+    if not file or not getattr(file, "filename", ""):
+        return
+    old_key = event.poster_key
+    key = storage.poster_key(event.id, file.filename)
+    ext = key.rsplit(".", 1)[-1]
+    storage.save(key, file.read(), storage.ALLOWED_IMAGE_TYPES[ext])
+    event.poster_key = key
+    if old_key:
+        storage.delete(old_key)

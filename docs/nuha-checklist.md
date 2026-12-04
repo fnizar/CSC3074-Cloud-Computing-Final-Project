@@ -27,9 +27,9 @@ Jaime builds and runs everything inside AWS. Tick a box (`[x]`) only when it wor
 - [x] Register and cancel with the capacity-safe transaction
 - [x] My registrations page
 
-## 3. Remaining features ⬜
+## 3. Remaining features 🔄
 
-- [ ] **Event posters** – upload image, store in S3 `posters/`, show through a short-lived presigned link
+- [x] **Event posters** – upload image (checked to be a real image, max 5 MB), store in S3 `posters/`, show through a 5-minute presigned link
 - [ ] **Instance footer** – every page shows the EC2 instance ID and Availability Zone (shows "local" on my laptop)
 - [ ] **Attendee list** (admin) – names, emails, status, registration count
 - [ ] **CSV export** (admin) – written to S3 `exports/`, downloaded through a presigned link
@@ -46,17 +46,17 @@ Jaime builds and runs everything inside AWS. Tick a box (`[x]`) only when it wor
 - [ ] Confirm settings names match Parameter Store: `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `APP_SECRET_KEY`, `S3_BUCKET`, `SQS_QUEUE_URL`, `AWS_REGION`
 - [ ] Gunicorn entry point `app:create_app()` on 127.0.0.1:8000; worker entry `python -m worker.worker`
 - [ ] Commands Jaime runs once: `flask db upgrade`, `flask create-admin`
-- [ ] Tell Jaime any change to the plan (e.g. poster upload route, bucket CORS)
+- [ ] Tell Jaime: posters upload **through the app** (not browser → S3), so the bucket needs **no CORS rule**; instances need `s3:PutObject`, `s3:GetObject`, `s3:DeleteObject` on `posters/*`
 - [ ] First release deployed by Jaime and checked on the ALB address
 
 ## 5. Tests and evidence 🔄
 
-Automated (pytest): 20 passing so far.
+Automated (pytest): 25 passing so far.
 
 - [x] Auth tests (6)
 - [x] Event tests (7)
 - [x] Registration tests (7), including capacity and duplicates
-- [ ] Storage tests with moto (posters, exports, presigned URLs)
+- [x] Storage tests with moto: posters and presigned URLs (exports still to add)
 - [ ] Worker tests with moto (SQS message → QR in S3 → `ticket_key` set)
 - [ ] Concurrency experiment run on my laptop, screenshots saved (safe = CORRECT, naive = OVERBOOKED)
 - [ ] Locust load-test script `loadtest/locustfile.py` (log in, list, open event, register + a CPU-heavy page)
@@ -94,6 +94,7 @@ Automated (pytest): 20 passing so far.
 
 ## Notes and decisions
 
+- Without `S3_BUCKET`, files are saved in `instance/uploads/` on the laptop (ignored by Git); on AWS they go to S3.
 - Local database runs in Docker on port **3307**; on AWS the app uses RDS.
 - `REGISTRATION_MODE=naive` exists **only** for the experiment. It must never be set on AWS.
 - Weekly reflection notes: keep a private note of problems, limits hit and decisions made – the reflection is 10% of the subject.

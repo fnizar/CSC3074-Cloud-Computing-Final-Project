@@ -3,13 +3,18 @@
 {% block content %}
 <article>
   <h2>{{ heading }}</h2>
-  <form method="post" novalidate>
+  <form method="post" enctype="multipart/form-data" novalidate>
     {{ form.hidden_tag() }}
     {{ field(form.title) }}
     {{ field(form.description) }}
     {{ field(form.venue) }}
     {{ field(form.starts_at) }}
     {{ field(form.capacity) }}
+    {% if event and event.poster_key %}
+      <p><small>Current poster:</small><br>
+      <img src="{{ file_url(event.poster_key) }}" alt="Current poster" style="max-height:160px"></p>
+    {% endif %}
+    {{ field(form.poster) }}
     {{ form.submit() }}
   </form>
 </article>

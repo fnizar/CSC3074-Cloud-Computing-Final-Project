@@ -1,0 +1,4 @@
+# Everything needed to develop and test locally (not installed on EC2).
+-r requirements.txt
+pytest>=8,<9
+moto[s3,sqs]>=5,<6

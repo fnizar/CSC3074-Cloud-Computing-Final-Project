@@ -7,6 +7,9 @@
 {% for event in events %}
   <article>
     <header><strong>{{ event.title }}</strong></header>
+    {% if event.poster_key %}
+      <img src="{{ file_url(event.poster_key) }}" alt="Poster for {{ event.title }}" style="max-height:180px">
+    {% endif %}
     <p>{{ event.starts_at.strftime('%a %d %b %Y, %I:%M %p') }} · {{ event.venue }}</p>
     <p><mark>{{ event.places_left }} of {{ event.capacity }} places left</mark></p>
     {% if current_user.is_authenticated %}

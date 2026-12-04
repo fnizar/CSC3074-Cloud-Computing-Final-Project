@@ -2,6 +2,9 @@
 {% block title %}{{ event.title }} – Campus Events{% endblock %}
 {% block content %}
 <article>
+  {% if event.poster_key %}
+    <img src="{{ file_url(event.poster_key) }}" alt="Poster for {{ event.title }}" style="max-height:420px;margin-bottom:1rem">
+  {% endif %}
   <h2>{{ event.title }}</h2>
   <p><strong>When:</strong> {{ event.starts_at.strftime('%A %d %B %Y, %I:%M %p') }}<br>
      <strong>Where:</strong> {{ event.venue }}<br>
