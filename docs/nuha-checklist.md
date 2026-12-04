@@ -1,0 +1,99 @@
+# Nuha – Application & Data Lead checklist
+
+My role: Flask app, database design, S3 and SQS code, testing tools, and my report sections.
+Jaime builds and runs everything inside AWS. Tick a box (`[x]`) only when it works **and** the evidence is saved in `evidence/nuha/`.
+
+**Status key:** ✅ done · 🔄 in progress · ⬜ not started
+
+---
+
+## 1. Local setup ✅
+
+- [x] Git, Python 3.12, Docker Desktop, VS Code installed
+- [x] Repo cloned; commits show Nuha Nizar / nuhanizar4@gmail.com
+- [x] README.md and .gitignore
+- [x] Local MySQL 8 in Docker (`docker compose up -d`, port 3307)
+- [x] `.env` created from `.env.example` (never committed)
+
+## 2. Core application ✅
+
+- [x] Flask app skeleton (`app:create_app`)
+- [x] `/health` returns 200 when the database answers, 503 when not, and logs why
+- [x] Database tables: users, events, registrations (migration `6418649892e6`)
+- [x] Rules in the database: unique email; one registration per student per event; `seats_taken` never above `capacity`
+- [x] `flask create-admin` command
+- [x] Sign up, log in, log out; hashed passwords; CSRF protection; safe `?next=` redirects
+- [x] Events: list upcoming, details, admin create / edit / delete, students blocked (403)
+- [x] Register and cancel with the capacity-safe transaction
+- [x] My registrations page
+
+## 3. Remaining features ⬜
+
+- [ ] **Event posters** – upload image, store in S3 `posters/`, show through a short-lived presigned link
+- [ ] **Instance footer** – every page shows the EC2 instance ID and Availability Zone (shows "local" on my laptop)
+- [ ] **Attendee list** (admin) – names, emails, status, registration count
+- [ ] **CSV export** (admin) – written to S3 `exports/`, downloaded through a presigned link
+- [ ] **Ticket queue** – after a registration commits, send a job to SQS (only after commit)
+- [ ] **Ticket worker** (`worker/worker.py`) – read SQS, make QR code, save `tickets/<id>.png`, set `ticket_key`, delete message only after success
+- [ ] **QR ticket** shown on My registrations through a 5-minute presigned link; "resend ticket" button if the job failed
+- [ ] Friendly error pages for 500 errors (403 and 404 done)
+- [ ] Structured request log: one line per request with time, instance ID, method, path, status, duration → `/var/log/cer/app.log`
+- [ ] Optional extra (only if everything above is done): QR check-in page **or** waiting list – pick one
+
+## 4. Hand-off to Jaime for AWS ⬜
+
+- [ ] `scripts/build_release.sh` → `build/app-<git short hash>.zip` (app/, worker/, migrations/, deploy/, requirements.txt)
+- [ ] Confirm settings names match Parameter Store: `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `APP_SECRET_KEY`, `S3_BUCKET`, `SQS_QUEUE_URL`, `AWS_REGION`
+- [ ] Gunicorn entry point `app:create_app()` on 127.0.0.1:8000; worker entry `python -m worker.worker`
+- [ ] Commands Jaime runs once: `flask db upgrade`, `flask create-admin`
+- [ ] Tell Jaime any change to the plan (e.g. poster upload route, bucket CORS)
+- [ ] First release deployed by Jaime and checked on the ALB address
+
+## 5. Tests and evidence 🔄
+
+Automated (pytest): 20 passing so far.
+
+- [x] Auth tests (6)
+- [x] Event tests (7)
+- [x] Registration tests (7), including capacity and duplicates
+- [ ] Storage tests with moto (posters, exports, presigned URLs)
+- [ ] Worker tests with moto (SQS message → QR in S3 → `ticket_key` set)
+- [ ] Concurrency experiment run on my laptop, screenshots saved (safe = CORRECT, naive = OVERBOOKED)
+- [ ] Locust load-test script `loadtest/locustfile.py` (log in, list, open event, register + a CPU-heavy page)
+- [ ] **T1 Functional** on AWS – full flow + matching RDS rows and S3 objects
+- [ ] **T7 Capacity under load** on AWS – naive vs safe through the load balancer
+- [ ] **T9 Queue** with Jaime – stop/start worker; failing job lands in the dead-letter queue
+- [ ] **Load data for T4/T6** – Locust users, requests/s, median and 95th-percentile response time, error rate at each step
+- [ ] Results tables and graphs for the report
+
+## 6. Group report – my sections ⬜
+
+- [ ] Architecture Design: data model and storage parts (draft exists in the Final Architecture doc)
+- [ ] Implementation: application structure and key code
+- [ ] Evaluation: functional, load and concurrency results (T1, T7, load data)
+- [ ] Code Documentation: repo structure, how to run locally, libraries with attribution
+- [ ] Challenges and Solutions: 1–2 real problems I hit, with the fix
+- [ ] My Individual Contribution Statement with links to my commits
+- [ ] AI tool disclosure (from `docs/ai-use-log.md`)
+
+## 7. Individual report – `StudentID_FinalProject_Report.pdf` ⬜
+
+- [ ] **Personal contribution (5%)** – what I built, with numbers (endpoints, tables, tests) and commit links; the bottleneck I found and fixed (overbooking race)
+- [ ] **Deep dive (5%)** – concurrency-safe registration: the race, the conditional UPDATE + row lock + unique constraint, experiment numbers, alternatives (SELECT … FOR UPDATE, DynamoDB conditional writes, a queue that registers one at a time)
+- [ ] **Reflection (10%)** – how cloud limits shaped my work: developing without AWS access, mocking S3/SQS, bugs that only appear with several instances, performance limits found in testing; viable alternatives
+- [ ] Screenshots and code excerpts with captions
+- [ ] AI disclosure for my parts
+
+## 8. Presentation ⬜
+
+- [ ] My slides: problem and goals; data design and capacity-safe registration; results
+- [ ] Rehearse the demo twice, presenting Jaime's part once
+- [ ] Recorded backup run of the demo
+
+---
+
+## Notes and decisions
+
+- Local database runs in Docker on port **3307**; on AWS the app uses RDS.
+- `REGISTRATION_MODE=naive` exists **only** for the experiment. It must never be set on AWS.
+- Weekly reflection notes: keep a private note of problems, limits hit and decisions made – the reflection is 10% of the subject.
