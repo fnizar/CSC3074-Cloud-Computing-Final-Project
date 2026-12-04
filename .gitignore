@@ -24,3 +24,7 @@ instance/
 
 # Written by the release build
 VERSION
+
+# Locust results (keep the folder, not the files)
+loadtest/results/*
+!loadtest/results/.gitkeep

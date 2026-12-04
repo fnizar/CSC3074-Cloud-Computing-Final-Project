@@ -15,9 +15,11 @@ def create_app(config_class=Config):
     login_manager.init_app(app)
 
     from . import models
-    from .commands import create_admin
+    from .commands import clean_load_test, create_admin, seed_load_test
 
     app.cli.add_command(create_admin)
+    app.cli.add_command(seed_load_test)
+    app.cli.add_command(clean_load_test)
 
     @login_manager.user_loader
     def load_user(user_id):

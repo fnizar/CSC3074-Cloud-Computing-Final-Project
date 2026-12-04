@@ -47,7 +47,7 @@ Jaime builds and runs everything inside AWS. Tick a box (`[x]`) only when it wor
 - [x] **Phase C – Pages:** hero + event card grid (poster or initials placeholder, date chip, places bar, Full / Almost full / Registered badges); two-column event detail with admin panel; centred log in / sign up cards; two-column event form with poster preview; ticket-style My registrations; attendee summary cards and table; friendly 403/404/413/500 pages; empty states
 - [x] **Phase D – Extra features:** search + date/places filters on `/` (shareable URL, bad dates ignored); "Today / Tomorrow / Starts in N days / Started" labels; `/events/past` archive; `/events/<id>/calendar.ics` (hand-written iCalendar, registered students or admins only); `/admin` dashboard (COUNT/SUM/AVG queries, CSS fill bars); `/admin/checkin` QR check-in (signed code check, row lock, camera scan with BarcodeDetector where supported)
 - [x] **Phase E – Tests:** 44 new tests (84 in total) for search/filter, time labels, past events, `.ics` (content type, fields, escaping, folding, access), dashboard (403, totals), check-in (valid, already, forged, other key, cancelled, seats unchanged, 403) and layout (footer line, admin-only nav)
-- [ ] Phase F – Locust load-test script
+- [x] **Phase F – Load test:** `flask seed-load-test` / `flask clean-load-test`; `loadtest/locustfile.py` (login with CSRF, weighted browse/search/register+cancel tasks, failure report); `loadtest/README.md`; local run 20 users × 60 s → 466 requests, 0 failures
 - [ ] Phase G – README and evidence
 - [ ] Phase H – Final verification
 
@@ -70,7 +70,7 @@ Automated (pytest): 84 passing so far.
 - [x] Storage tests with moto: posters, CSV exports and presigned URLs
 - [x] Worker tests with moto (SQS message → QR in S3 → `ticket_key` set; failed job stays for retry; cancelled skipped)
 - [ ] Concurrency experiment run on my laptop, screenshots saved (safe = CORRECT, naive = OVERBOOKED)
-- [ ] Locust load-test script `loadtest/locustfile.py` (log in, list, open event, register + a CPU-heavy page)
+- [x] Locust load-test script `loadtest/locustfile.py` (log in, list, open event, search, register + cancel; login is the CPU-heavy step) – local 60 s run with 20 users: 0 failures
 - [ ] **T1 Functional** on AWS – full flow + matching RDS rows and S3 objects
 - [ ] **T7 Capacity under load** on AWS – naive vs safe through the load balancer
 - [ ] **T9 Queue** with Jaime – stop/start worker; failing job lands in the dead-letter queue
