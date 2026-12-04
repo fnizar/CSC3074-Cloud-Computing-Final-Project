@@ -6,6 +6,16 @@
     <header><strong>{{ event.title }}</strong></header>
     <p>{{ event.starts_at.strftime('%a %d %b %Y, %I:%M %p') }} · {{ event.venue }}</p>
     <p>Status: <mark>{{ registration.status.replace('_', ' ') }}</mark></p>
+    {% if registration.ticket_key %}
+      <p><img src="{{ file_url(registration.ticket_key) }}" alt="QR ticket for {{ event.title }}" width="200" height="200"><br>
+      <small>Show this QR code at the entrance.</small></p>
+    {% else %}
+      <p><small>Your ticket is being prepared. Refresh in a few seconds.</small></p>
+      <form method="post" action="{{ url_for('registrations.resend_ticket', registration_id=registration.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="secondary outline">Resend ticket</button>
+      </form>
+    {% endif %}
     <a href="{{ url_for('events.detail', event_id=event.id) }}">View event</a>
   </article>
 {% else %}

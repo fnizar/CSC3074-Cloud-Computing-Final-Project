@@ -7,6 +7,7 @@ from flask_login import current_user, login_required
 from sqlalchemy import select
 
 from .. import storage
+from ..tickets import request_ticket
 from ..auth.decorators import admin_required
 from ..extensions import db
 from ..models import Event, Registration, User
@@ -29,6 +30,11 @@ def register_view(event_id):
     result = register(event_id, current_user.id)
     if result is Result.NOT_FOUND:
         abort(404)
+    if result is Result.REGISTERED:
+        # Only after the registration has committed, so a rolled-back one never gets a ticket.
+        registration_id = db.session.scalar(select(Registration.id).where(
+            Registration.event_id == event_id, Registration.user_id == current_user.id))
+        request_ticket(registration_id)
     flash(*MESSAGES[result])
     return redirect(url_for("events.detail", event_id=event_id))
 
@@ -38,6 +44,19 @@ def register_view(event_id):
 def cancel_view(event_id):
     flash(*MESSAGES[cancel(event_id, current_user.id)])
     return redirect(url_for("events.detail", event_id=event_id))
+
+
+@bp.post("/my/registrations/<int:registration_id>/ticket")
+@login_required
+def resend_ticket(registration_id):
+    registration = db.get_or_404(Registration, registration_id)
+    if registration.user_id != current_user.id or registration.status == "cancelled":
+        abort(403)
+    if request_ticket(registration.id):
+        flash("Your ticket is being prepared. Refresh in a few seconds.", "info")
+    else:
+        flash("Could not request the ticket right now. Please try again.", "error")
+    return redirect(url_for("registrations.mine"))
 
 
 @bp.get("/my/registrations")

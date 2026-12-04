@@ -28,6 +28,7 @@ class Config:
     # S3 bucket for posters, tickets and exports. Empty = save files locally.
     S3_BUCKET = os.environ.get("S3_BUCKET", "")
     AWS_REGION = os.environ.get("AWS_REGION", "us-east-1")
+    SQS_QUEUE_URL = os.environ.get("SQS_QUEUE_URL", "")  # empty = make tickets straight away
     PRESIGNED_URL_EXPIRY = 300  # seconds
     MAX_CONTENT_LENGTH = 6 * 1024 * 1024  # largest request accepted (matches Nginx)
     MAX_POSTER_BYTES = 5 * 1024 * 1024

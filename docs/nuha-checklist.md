@@ -33,9 +33,9 @@ Jaime builds and runs everything inside AWS. Tick a box (`[x]`) only when it wor
 - [x] **Instance footer** – every page shows the EC2 instance ID, Availability Zone and release version (IMDSv2; shows "local" on my laptop); `/health` also reports them
 - [x] **Attendee list** (admin) – names, emails, status, registration count
 - [x] **CSV export** (admin) – written to S3 `exports/`, downloaded through a presigned link; spreadsheet formula injection blocked
-- [ ] **Ticket queue** – after a registration commits, send a job to SQS (only after commit)
-- [ ] **Ticket worker** (`worker/worker.py`) – read SQS, make QR code, save `tickets/<id>.png`, set `ticket_key`, delete message only after success
-- [ ] **QR ticket** shown on My registrations through a 5-minute presigned link; "resend ticket" button if the job failed
+- [x] **Ticket queue** – after a registration commits, send a job to SQS (only after commit)
+- [x] **Ticket worker** (`worker/worker.py`) – read SQS, make QR code, save `tickets/<id>.png`, set `ticket_key`, delete message only after success
+- [x] **QR ticket** (signed ticket code) shown on My registrations through a 5-minute presigned link; "resend ticket" button if the job failed
 - [ ] Friendly error pages for 500 errors (403 and 404 done)
 - [ ] Structured request log: one line per request with time, instance ID, method, path, status, duration → `/var/log/cer/app.log`
 - [ ] Optional extra (only if everything above is done): QR check-in page **or** waiting list – pick one
@@ -51,13 +51,13 @@ Jaime builds and runs everything inside AWS. Tick a box (`[x]`) only when it wor
 
 ## 5. Tests and evidence 🔄
 
-Automated (pytest): 29 passing so far.
+Automated (pytest): 36 passing so far.
 
 - [x] Auth tests (6)
 - [x] Event tests (7)
 - [x] Registration tests (7), including capacity and duplicates
 - [x] Storage tests with moto: posters, CSV exports and presigned URLs
-- [ ] Worker tests with moto (SQS message → QR in S3 → `ticket_key` set)
+- [x] Worker tests with moto (SQS message → QR in S3 → `ticket_key` set; failed job stays for retry; cancelled skipped)
 - [ ] Concurrency experiment run on my laptop, screenshots saved (safe = CORRECT, naive = OVERBOOKED)
 - [ ] Locust load-test script `loadtest/locustfile.py` (log in, list, open event, register + a CPU-heavy page)
 - [ ] **T1 Functional** on AWS – full flow + matching RDS rows and S3 objects
@@ -94,6 +94,7 @@ Automated (pytest): 29 passing so far.
 
 ## Notes and decisions
 
+- Without `SQS_QUEUE_URL`, tickets are made straight away inside the web app (laptop only); on AWS the worker makes them.
 - Without `S3_BUCKET`, files are saved in `instance/uploads/` on the laptop (ignored by Git); on AWS they go to S3.
 - Local database runs in Docker on port **3307**; on AWS the app uses RDS.
 - `REGISTRATION_MODE=naive` exists **only** for the experiment. It must never be set on AWS.
