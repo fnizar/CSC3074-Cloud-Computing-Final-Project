@@ -1,0 +1,76 @@
+{# Shared pieces for showing events. Import with: {% from "_event.html" import ... %} #}
+
+{% macro taken_percent(event) -%}
+  {{ (((event.capacity - event.places_left) * 100 / event.capacity)|round(0, 'floor')|int) if event.capacity else 100 }}
+{%- endmacro %}
+
+{# Poster image, or a neat placeholder with the event's initials. #}
+{% macro poster(event, class='') %}
+  <div class="poster {{ class }}">
+    {% if event.poster_key %}
+      <img src="{{ file_url(event.poster_key) }}" alt="Poster for {{ event.title }}" loading="lazy">
+    {% else %}
+      <div class="poster__placeholder poster__placeholder--{{ event.id % 4 }}" aria-hidden="true">
+        <span>{{ event.title.split()[:2]|map('first')|join|upper }}</span>
+      </div>
+    {% endif %}
+  </div>
+{% endmacro %}
+
+{% macro date_chip(event) %}
+  <div class="date-chip" aria-hidden="true">
+    <span class="date-chip__month">{{ event.starts_at.strftime('%b') }}</span>
+    <span class="date-chip__day">{{ event.starts_at.day }}</span>
+  </div>
+{% endmacro %}
+
+{# Status badge: the student's own status first, then Past / Full / Almost full. #}
+{% macro status_badge(event, my_status=None, past=False) %}
+  {%- set pct = taken_percent(event)|int -%}
+  {%- if my_status == 'checked_in' -%}<span class="badge badge-checked-in">Checked in</span>
+  {%- elif my_status == 'registered' -%}<span class="badge badge-registered">Registered</span>
+  {%- elif past -%}<span class="badge badge-past">Past</span>
+  {%- elif event.places_left <= 0 -%}<span class="badge badge-full">Full</span>
+  {%- elif pct >= 80 -%}<span class="badge badge-almost">Almost full</span>
+  {%- endif -%}
+{% endmacro %}
+
+{# Places-left label and progress bar. #}
+{% macro places_bar(event) %}
+  {%- set pct = taken_percent(event)|int -%}
+  <div class="places">
+    <div class="progress-label">
+      <span>{{ event.places_left }} of {{ event.capacity }} places left</span>
+      <span>{{ pct }}% taken</span>
+    </div>
+    <div class="progress{% if event.places_left <= 0 %} progress--full{% elif pct >= 80 %} progress--warn{% endif %}"
+         role="progressbar" aria-label="Places taken" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ pct }}">
+      <div class="progress__bar" style="width: {{ pct }}%"></div>
+    </div>
+  </div>
+{% endmacro %}
+
+{# Card used on the home page and the past-events archive. #}
+{% macro event_card(event, my_status=None, past=False) %}
+  <article class="card event-card">
+    <div class="event-card__media">
+      {{ poster(event) }}
+      {{ date_chip(event) }}
+    </div>
+    <div class="card__body">
+      <div class="event-card__top">
+        <span class="event-card__when">{{ event.starts_at|time_label if not past else 'Ended' }}</span>
+        {{ status_badge(event, my_status, past) }}
+      </div>
+      <h3 class="card__title">{{ event.title }}</h3>
+      <p class="card__meta">
+        <span>{{ event.starts_at.strftime('%a %d %b %Y, %I:%M %p') }}</span><br>
+        <span>{{ event.venue }}</span>
+      </p>
+      {% if not past %}{{ places_bar(event) }}{% endif %}
+    </div>
+    <div class="card__footer">
+      <a class="btn btn-outline btn-small" href="{{ url_for('events.detail', event_id=event.id) }}" aria-label="View details: {{ event.title }}">View details</a>
+    </div>
+  </article>
+{% endmacro %}

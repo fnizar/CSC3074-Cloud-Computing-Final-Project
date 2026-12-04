@@ -8,7 +8,7 @@ from sqlalchemy import select
 from ..auth.decorators import admin_required
 from .. import storage
 from ..extensions import db
-from ..models import Event
+from ..models import Event, Registration
 from ..registrations.service import status_for
 from . import bp
 from .forms import EventForm
@@ -19,7 +19,19 @@ def list_events():
     upcoming = db.session.scalars(
         select(Event).where(Event.starts_at >= datetime.now()).order_by(Event.starts_at)
     ).all()
-    return render_template("events/list.html", events=upcoming)
+    return render_template("events/list.html", events=upcoming, my_statuses=_my_statuses())
+
+
+def _my_statuses():
+    """{event_id: status} for the logged-in student's active registrations (one query)."""
+    if not current_user.is_authenticated:
+        return {}
+    rows = db.session.execute(
+        select(Registration.event_id, Registration.status).where(
+            Registration.user_id == current_user.id, Registration.status != "cancelled"
+        )
+    ).all()
+    return dict(rows)
 
 
 @bp.get("/events/<int:event_id>")

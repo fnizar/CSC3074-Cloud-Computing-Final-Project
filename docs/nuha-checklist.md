@@ -44,7 +44,7 @@ Jaime builds and runs everything inside AWS. Tick a box (`[x]`) only when it wor
 
 - [x] **Phase A – Design system:** `app/static/css/site.css` replaces Pico (no CDN); blue/amber complementary palette with WCAG AA contrast notes; buttons, cards, badges, dismissible alerts, form error state, tables, progress bar, empty state; keyboard focus and reduced-motion support
 - [x] **Phase B – Layout:** header with logo mark, nav with current-page highlight, role badge and log out; menu button on phones/tablets (`aria-expanded`, Escape closes); coloured dismissible flash alerts; footer with about line and links, instance line unchanged; checked at 375 / 768 / 1280 px
-- [ ] Phase C – Pages
+- [x] **Phase C – Pages:** hero + event card grid (poster or initials placeholder, date chip, places bar, Full / Almost full / Registered badges); two-column event detail with admin panel; centred log in / sign up cards; two-column event form with poster preview; ticket-style My registrations; attendee summary cards and table; friendly 403/404/413/500 pages; empty states
 - [ ] Phase D – Search, time labels + past events, calendar file, admin dashboard, QR check-in
 - [ ] Phase E – Tests for the new features
 - [ ] Phase F – Locust load-test script

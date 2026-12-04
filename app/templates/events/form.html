@@ -1,23 +1,47 @@
 {% extends "base.html" %}
 {% from "_field.html" import field %}
+{% block title %}{{ heading }} – Campus Events{% endblock %}
 {% block content %}
-<div class="card" style="max-width: 720px; margin-inline: auto;">
-  <div class="card__body">
-    <h1 class="card__title" style="font-size: var(--text-h2);">{{ heading }}</h1>
-    <form method="post" enctype="multipart/form-data" novalidate>
-      {{ form.hidden_tag() }}
-      {{ field(form.title) }}
-      {{ field(form.description) }}
-      {{ field(form.venue) }}
-      {{ field(form.starts_at) }}
-      {{ field(form.capacity) }}
-      {% if event and event.poster_key %}
-        <p><small class="muted">Current poster:</small><br>
-        <img src="{{ file_url(event.poster_key) }}" alt="Current poster" style="max-height: 160px; border-radius: var(--radius-sm);"></p>
-      {% endif %}
-      {{ field(form.poster) }}
-      {{ form.submit(class_='btn btn-primary') }}
-    </form>
+{% if event %}<p class="back-link"><a href="{{ url_for('events.detail', event_id=event.id) }}">← Back to event</a></p>{% endif %}
+<div class="page-header">
+  <div>
+    <h1 class="page-header__title">{{ heading }}</h1>
+    <p class="page-header__subtitle">Fields marked with a star are required.</p>
   </div>
 </div>
+<form method="post" enctype="multipart/form-data" novalidate class="card form-card">
+  {{ form.hidden_tag() }}
+  <div class="form-layout card__body">
+    <div class="form-layout__main">
+      {{ field(form.title, hint='Short and clear, e.g. "Intro to AWS workshop".', required=True) }}
+      {{ field(form.description, hint='What happens, who it is for and what to bring. Optional.') }}
+      {{ field(form.venue, hint='Building and room, e.g. "Hall A, Level 2".', required=True) }}
+      <div class="form-row">
+        {{ field(form.starts_at, hint='Must be in the future.', required=True) }}
+        {{ field(form.capacity, hint=('At least ' ~ event.seats_taken ~ ' (already registered).') if event and event.seats_taken else 'Maximum number of students.', required=True) }}
+      </div>
+    </div>
+    <div class="form-layout__side">
+      <div class="field{% if form.poster.errors %} field--error{% endif %}">
+        {{ form.poster.label(class_='field__label') }}
+        <div class="poster-preview" id="poster-preview" data-empty="{{ 'false' if event and event.poster_key else 'true' }}">
+          {% if event and event.poster_key %}
+            <img src="{{ file_url(event.poster_key) }}" alt="Current poster" id="poster-preview-img">
+          {% else %}
+            <img alt="Preview of the chosen poster" id="poster-preview-img" hidden>
+          {% endif %}
+          <span class="poster-preview__empty">No poster yet. Events without one show a neat placeholder.</span>
+        </div>
+        {{ form.poster(accept='image/jpeg,image/png,image/webp', **({'aria-invalid': 'true', 'aria-describedby': 'poster-error'} if form.poster.errors else {})) }}
+        <small class="field__hint">{% if event and event.poster_key %}Choose a new file to replace the current poster.{% else %}A wide image (about 16:9) looks best.{% endif %}</small>
+        {% if form.poster.errors %}<small class="field__error" id="poster-error">{{ form.poster.errors|join(' ') }}</small>{% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="card__footer">
+    {{ form.submit(class_='btn btn-primary') }}
+    <a class="btn btn-outline" href="{{ url_for('events.detail', event_id=event.id) if event else url_for('events.list_events') }}">Cancel</a>
+  </div>
+</form>
 {% endblock %}
+{% block head %}<script src="{{ url_for('static', filename='js/poster-preview.js') }}" defer></script>{% endblock %}

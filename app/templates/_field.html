@@ -1,10 +1,16 @@
-{% macro field(f, type=None, hint=None) %}
+{# One form field: label, control, optional hint and error message.
+   Usage: {{ field(form.email, hint='We never share it.', required=True) }} #}
+{% macro field(f, hint=None, required=False) %}
+  {%- set described = [] -%}
+  {%- if hint %}{% set _ = described.append(f.id ~ '-hint') %}{% endif -%}
+  {%- if f.errors %}{% set _ = described.append(f.id ~ '-error') %}{% endif -%}
+  {%- set attrs = {} -%}
+  {%- if f.errors %}{% set _ = attrs.update({'aria-invalid': 'true'}) %}{% endif -%}
+  {%- if described %}{% set _ = attrs.update({'aria-describedby': described|join(' ')}) %}{% endif -%}
   <div class="field{% if f.errors %} field--error{% endif %}">
-    {{ f.label(class_='field__label') }}
-    {{ f(**({'aria-invalid': 'true', 'aria-describedby': f.id ~ '-error'} if f.errors else {})) }}
-    {% if hint %}<small class="field__hint">{{ hint }}</small>{% endif %}
-    {% if f.errors %}
-      <small class="field__error" id="{{ f.id }}-error">{{ f.errors|join(' ') }}</small>
-    {% endif %}
+    <label class="field__label" for="{{ f.id }}">{{ f.label.text }}{% if required %} <span class="field__required" aria-hidden="true">*</span>{% endif %}</label>
+    {{ f(**attrs) }}
+    {% if hint %}<small class="field__hint" id="{{ f.id }}-hint">{{ hint }}</small>{% endif %}
+    {% if f.errors %}<small class="field__error" id="{{ f.id }}-error">{{ f.errors|join(' ') }}</small>{% endif %}
   </div>
 {% endmacro %}

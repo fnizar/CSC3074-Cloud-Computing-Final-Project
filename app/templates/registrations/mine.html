@@ -1,33 +1,54 @@
 {% extends "base.html" %}
+{% from "_event.html" import status_badge with context %}
+{% block title %}My registrations – Campus Events{% endblock %}
 {% block content %}
 <div class="page-header">
-  <h1 class="page-header__title">My registrations</h1>
+  <div>
+    <h1 class="page-header__title">My registrations</h1>
+    <p class="page-header__subtitle">Your tickets. Show the QR code at the entrance to check in.</p>
+  </div>
 </div>
 {% if rows %}
-<div class="grid">
+<div class="tickets">
   {% for registration, event in rows %}
-    <article class="card">
-      <div class="card__body">
-        <div class="cluster" style="justify-content: space-between; margin-bottom: var(--space-2);">
-          <h2 class="card__title" style="margin: 0;">{{ event.title }}</h2>
-          {% if registration.status == 'checked_in' %}<span class="badge badge-checked-in">Checked in</span>
-          {% elif registration.status == 'cancelled' %}<span class="badge badge-cancelled">Cancelled</span>
-          {% else %}<span class="badge badge-registered">{{ registration.status.replace('_', ' ')|capitalize }}</span>{% endif %}
+    {% set is_past = event.starts_at < now %}
+    <article class="ticket{% if is_past %} ticket--past{% endif %}">
+      <div class="ticket__main">
+        <div class="cluster ticket__badges">
+          {{ status_badge(event, registration.status) }}
+          {% if is_past %}<span class="badge badge-past">Past</span>
+          {% else %}<span class="event-card__when">{{ event.starts_at|time_label }}</span>{% endif %}
         </div>
-        <p class="card__meta">{{ event.starts_at.strftime('%a %d %b %Y, %I:%M %p') }} · {{ event.venue }}</p>
-        {% if registration.ticket_key %}
-          <img src="{{ file_url(registration.ticket_key) }}" alt="QR ticket for {{ event.title }}" width="200" height="200">
-          <p><small class="muted">Show this QR code at the entrance.</small></p>
-        {% else %}
-          <p><small class="muted">Your ticket is being prepared. Refresh in a few seconds.</small></p>
-          <form method="post" action="{{ url_for('registrations.resend_ticket', registration_id=registration.id) }}">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <button type="submit" class="btn-outline btn-small">Resend ticket</button>
-          </form>
-        {% endif %}
+        <h2 class="ticket__title">{{ event.title }}</h2>
+        <dl class="facts facts--compact">
+          <div><dt>When</dt><dd>{{ event.starts_at.strftime('%a %d %b %Y, %I:%M %p') }}</dd></div>
+          <div><dt>Where</dt><dd>{{ event.venue }}</dd></div>
+          <div><dt>Ticket</dt><dd>#{{ '%06d'|format(registration.id) }}</dd></div>
+        </dl>
+        <div class="cluster ticket__actions">
+          <a class="btn btn-outline btn-small" href="{{ url_for('events.detail', event_id=event.id) }}">View event</a>
+          {% if registration.status == 'registered' and not is_past %}
+            <form method="post" action="{{ url_for('registrations.cancel_view', event_id=event.id) }}"
+                  onsubmit="return confirm('Cancel your registration for {{ event.title|e }}?');">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn-danger btn-small">Cancel</button>
+            </form>
+          {% endif %}
+        </div>
       </div>
-      <div class="card__footer">
-        <a class="btn btn-outline btn-small" href="{{ url_for('events.detail', event_id=event.id) }}">View event</a>
+      <div class="ticket__stub">
+        {% if registration.ticket_key %}
+          <img class="ticket__qr" src="{{ file_url(registration.ticket_key) }}" alt="QR ticket for {{ event.title }}" width="160" height="160">
+          <small>Show this QR code at the entrance.</small>
+        {% else %}
+          <div class="ticket__pending">
+            <small>Your ticket is being prepared. Refresh in a few seconds.</small>
+            <form method="post" action="{{ url_for('registrations.resend_ticket', registration_id=registration.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn-outline btn-small">Resend ticket</button>
+            </form>
+          </div>
+        {% endif %}
       </div>
     </article>
   {% endfor %}
@@ -35,7 +56,7 @@
 {% else %}
   <div class="empty-state">
     <p class="empty-state__title">No registrations yet</p>
-    <p class="empty-state__text">You have not registered for any events yet.</p>
+    <p class="empty-state__text">You have not registered for any events yet. Your tickets will appear here.</p>
     <a class="btn btn-primary" href="{{ url_for('events.list_events') }}">Browse events</a>
   </div>
 {% endif %}

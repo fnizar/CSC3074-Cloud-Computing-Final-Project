@@ -2,18 +2,21 @@
 {% from "_field.html" import field %}
 {% block title %}Log in – Campus Events{% endblock %}
 {% block content %}
-<div class="card" style="max-width: 440px; margin-inline: auto;">
-  <div class="card__body">
-    <h1 class="card__title" style="font-size: var(--text-h2);">Log in</h1>
-    <form method="post" novalidate>
-      {{ form.hidden_tag() }}
-      {{ field(form.email) }}
-      {{ field(form.password) }}
-      {{ form.submit(class_='btn btn-primary btn-block') }}
-    </form>
-  </div>
-  <div class="card__footer">
-    <span class="muted">New here? <a href="{{ url_for('auth.signup') }}">Create an account</a></span>
+<div class="auth">
+  <div class="card auth__card">
+    <div class="card__body">
+      <h1 class="auth__title">Welcome back</h1>
+      <p class="muted">Log in to register for events and see your tickets.</p>
+      <form method="post" novalidate>
+        {{ form.hidden_tag() }}
+        {{ field(form.email) }}
+        {{ field(form.password) }}
+        {{ form.submit(class_='btn btn-primary btn-block') }}
+      </form>
+    </div>
+    <div class="card__footer auth__footer">
+      <span class="muted">New here? <a href="{{ url_for('auth.signup') }}">Create an account</a></span>
+    </div>
   </div>
 </div>
 {% endblock %}

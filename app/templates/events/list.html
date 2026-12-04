@@ -1,46 +1,40 @@
 {% extends "base.html" %}
+{% from "_event.html" import event_card with context %}
 {% block content %}
-<div class="page-header">
-  <div>
-    <h1 class="page-header__title">Upcoming events</h1>
-    {% if not current_user.is_authenticated %}
-      <p class="page-header__subtitle"><a href="{{ url_for('auth.signup') }}">Sign up</a> or <a href="{{ url_for('auth.login') }}">log in</a> to register.</p>
-    {% endif %}
-  </div>
-</div>
-{% if events %}
-<div class="grid">
-  {% for event in events %}
-    {% set taken_pct = ((event.capacity - event.places_left) * 100 / event.capacity)|round|int if event.capacity else 100 %}
-    <article class="card">
-      {% if event.poster_key %}
-        <div class="card__media"><img src="{{ file_url(event.poster_key) }}" alt="Poster for {{ event.title }}"></div>
+<section class="hero">
+  <div class="hero__text">
+    <p class="hero__eyebrow">Sunway campus · what's on</p>
+    <h1 class="hero__title">Find your next campus event</h1>
+    <p class="hero__lead">Talks, workshops and socials in one place – register in a click and get your QR ticket straight away.</p>
+    <div class="cluster">
+      <a class="btn btn-accent" href="#events">Browse events</a>
+      {% if not current_user.is_authenticated %}
+        <a class="btn btn-outline btn-on-dark" href="{{ url_for('auth.signup') }}">Sign up</a>
       {% endif %}
-      <div class="card__body">
-        <h2 class="card__title">{{ event.title }}</h2>
-        <p class="card__meta">{{ event.starts_at.strftime('%a %d %b %Y, %I:%M %p') }} · {{ event.venue }}</p>
-        <div class="progress-label">
-          <span>{{ event.places_left }} of {{ event.capacity }} places left</span>
-          {% if event.places_left <= 0 %}<span class="badge badge-full">Full</span>
-          {% elif taken_pct >= 80 %}<span class="badge badge-almost">Almost full</span>{% endif %}
-        </div>
-        <div class="progress{% if event.places_left <= 0 %} progress--full{% elif taken_pct >= 80 %} progress--warn{% endif %}"
-             role="progressbar" aria-label="Places taken" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ taken_pct }}">
-          <div class="progress__bar" style="width: {{ taken_pct }}%"></div>
-        </div>
-      </div>
-      {% if current_user.is_authenticated %}
-        <div class="card__footer">
-          <a class="btn btn-outline btn-small" href="{{ url_for('events.detail', event_id=event.id) }}">View details</a>
-        </div>
-      {% endif %}
-    </article>
-  {% endfor %}
-</div>
-{% else %}
-  <div class="empty-state">
-    <p class="empty-state__title">No upcoming events yet</p>
-    <p class="empty-state__text">Check back soon – new events appear here as soon as they are published.</p>
+    </div>
   </div>
-{% endif %}
+</section>
+
+<section id="events" class="section" aria-labelledby="events-heading">
+  <div class="page-header">
+    <div>
+      <h2 class="page-header__title" id="events-heading">Upcoming events</h2>
+      {% if not current_user.is_authenticated %}
+        <p class="page-header__subtitle"><a href="{{ url_for('auth.login') }}">Log in</a> to register for an event.</p>
+      {% endif %}
+    </div>
+  </div>
+  {% if events %}
+    <div class="grid">
+      {% for event in events %}
+        {{ event_card(event, my_statuses.get(event.id)) }}
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <p class="empty-state__title">No upcoming events yet</p>
+      <p class="empty-state__text">Check back soon – new events appear here as soon as they are published.</p>
+    </div>
+  {% endif %}
+</section>
 {% endblock %}

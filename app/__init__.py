@@ -52,6 +52,14 @@ def create_app(config_class=Config):
             "app_version": app.config["APP_VERSION"],
         }
 
+    from .timeutil import time_label
+    app.add_template_filter(time_label, "time_label")
+
+    @app.context_processor
+    def current_time():
+        from datetime import datetime
+        return {"now": datetime.now()}
+
     @app.context_processor
     def storage_helpers():
         from . import storage

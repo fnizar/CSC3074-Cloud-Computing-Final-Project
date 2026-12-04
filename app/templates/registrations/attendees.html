@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 {% block title %}Attendees – {{ event.title }}{% endblock %}
 {% block content %}
-<p><a href="{{ url_for('events.detail', event_id=event.id) }}">← Back to event</a></p>
+<p class="back-link"><a href="{{ url_for('events.detail', event_id=event.id) }}">← Back to event</a></p>
 <div class="page-header">
   <div>
-    <h1 class="page-header__title">Attendees: {{ event.title }}</h1>
-    <p class="page-header__subtitle"><span class="badge badge-registered">{{ active }} registered of {{ event.capacity }} places</span> · {{ rows|length }} sign-ups in total (including cancelled)</p>
+    <h1 class="page-header__title">Attendees</h1>
+    <p class="page-header__subtitle">{{ event.title }} · {{ event.starts_at.strftime('%a %d %b %Y, %I:%M %p') }} · {{ event.venue }}</p>
   </div>
   <div class="page-header__actions">
     <form method="post" action="{{ url_for('registrations.export_csv', event_id=event.id) }}">
@@ -14,24 +14,41 @@
     </form>
   </div>
 </div>
+
+<div class="stats">
+  <div class="stat"><span class="stat__value">{{ counts.registered }}</span><span class="stat__label">Registered</span></div>
+  <div class="stat stat--success"><span class="stat__value">{{ counts.checked_in }}</span><span class="stat__label">Checked in</span></div>
+  <div class="stat stat--muted"><span class="stat__value">{{ counts.cancelled }}</span><span class="stat__label">Cancelled</span></div>
+  <div class="stat stat--accent"><span class="stat__value">{{ event.places_left }}</span><span class="stat__label">Places left of {{ event.capacity }}</span></div>
+</div>
+<p class="muted small">{{ active }} registered of {{ event.capacity }} places · {{ rows|length }} sign-ups in total (including cancelled)</p>
+
+{% if rows %}
 <div class="table-wrap">
 <table class="table">
-  <thead><tr><th>#</th><th>Name</th><th>Email</th><th>Status</th><th>Registered at</th></tr></thead>
+  <caption class="visually-hidden">Everyone who signed up for {{ event.title }}</caption>
+  <thead><tr><th scope="col">#</th><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Status</th><th scope="col">Registered at</th></tr></thead>
   <tbody>
   {% for registration, user in rows %}
     <tr>
-      <td>{{ loop.index }}</td><td>{{ user.name }}</td><td>{{ user.email }}</td>
+      <td class="muted">{{ loop.index }}</td>
+      <td><strong>{{ user.name }}</strong></td>
+      <td>{{ user.email }}</td>
       <td>
         {% if registration.status == 'checked_in' %}<span class="badge badge-checked-in">Checked in</span>
         {% elif registration.status == 'cancelled' %}<span class="badge badge-cancelled">Cancelled</span>
-        {% else %}<span class="badge badge-registered">{{ registration.status.replace('_', ' ')|capitalize }}</span>{% endif %}
+        {% else %}<span class="badge badge-registered">Registered</span>{% endif %}
       </td>
       <td>{{ registration.created_at.strftime('%d %b %Y, %H:%M') }}</td>
     </tr>
-  {% else %}
-    <tr><td colspan="5" class="text-center muted">No one has registered yet.</td></tr>
   {% endfor %}
   </tbody>
 </table>
 </div>
+{% else %}
+  <div class="empty-state">
+    <p class="empty-state__title">No one has registered yet</p>
+    <p class="empty-state__text">Registrations will appear here as students sign up.</p>
+  </div>
+{% endif %}
 {% endblock %}

@@ -1,8 +1,16 @@
 {% extends "base.html" %}
+{% block title %}{{ code }} – Campus Events{% endblock %}
 {% block content %}
-<div class="empty-state">
-  <h1 class="empty-state__title">{{ code }}</h1>
-  <p class="empty-state__text">{{ message }}</p>
-  <a class="btn btn-primary" href="{{ url_for('events.list_events') }}">Back to events</a>
+{% set headings = {403: "You can't open this page", 404: "We couldn't find that page", 413: "That file is too big", 500: "Something went wrong"} %}
+<div class="error-page">
+  <p class="error-page__code" aria-hidden="true">{{ code }}</p>
+  <h1 class="error-page__title">{{ headings.get(code, 'Something went wrong') }}</h1>
+  <p class="error-page__text">{{ message }}</p>
+  <div class="cluster error-page__actions">
+    <a class="btn btn-primary" href="{{ url_for('events.list_events') }}">Back to events</a>
+    {% if code == 403 and not current_user.is_authenticated %}
+      <a class="btn btn-outline" href="{{ url_for('auth.login') }}">Log in</a>
+    {% endif %}
+  </div>
 </div>
 {% endblock %}

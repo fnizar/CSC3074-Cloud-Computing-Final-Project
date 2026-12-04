@@ -85,8 +85,13 @@ def _attendees(event_id):
 def attendees(event_id):
     event = db.get_or_404(Event, event_id)
     rows = _attendees(event_id)
-    active = sum(1 for r, _ in rows if r.status != "cancelled")
-    return render_template("registrations/attendees.html", event=event, rows=rows, active=active)
+    counts = {"registered": 0, "checked_in": 0, "cancelled": 0}
+    for registration, _ in rows:
+        counts[registration.status] += 1
+    # "Active" = still holding a place (registered or already checked in).
+    active = counts["registered"] + counts["checked_in"]
+    return render_template("registrations/attendees.html", event=event, rows=rows,
+                           active=active, counts=counts)
 
 
 def _safe_cell(value):
