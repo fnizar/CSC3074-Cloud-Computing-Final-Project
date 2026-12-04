@@ -46,7 +46,7 @@ Jaime builds and runs everything inside AWS. Tick a box (`[x]`) only when it wor
 - [x] **Phase B – Layout:** header with logo mark, nav with current-page highlight, role badge and log out; menu button on phones/tablets (`aria-expanded`, Escape closes); coloured dismissible flash alerts; footer with about line and links, instance line unchanged; checked at 375 / 768 / 1280 px
 - [x] **Phase C – Pages:** hero + event card grid (poster or initials placeholder, date chip, places bar, Full / Almost full / Registered badges); two-column event detail with admin panel; centred log in / sign up cards; two-column event form with poster preview; ticket-style My registrations; attendee summary cards and table; friendly 403/404/413/500 pages; empty states
 - [x] **Phase D – Extra features:** search + date/places filters on `/` (shareable URL, bad dates ignored); "Today / Tomorrow / Starts in N days / Started" labels; `/events/past` archive; `/events/<id>/calendar.ics` (hand-written iCalendar, registered students or admins only); `/admin` dashboard (COUNT/SUM/AVG queries, CSS fill bars); `/admin/checkin` QR check-in (signed code check, row lock, camera scan with BarcodeDetector where supported)
-- [ ] Phase E – Tests for the new features
+- [x] **Phase E – Tests:** 44 new tests (84 in total) for search/filter, time labels, past events, `.ics` (content type, fields, escaping, folding, access), dashboard (403, totals), check-in (valid, already, forged, other key, cancelled, seats unchanged, 403) and layout (footer line, admin-only nav)
 - [ ] Phase F – Locust load-test script
 - [ ] Phase G – README and evidence
 - [ ] Phase H – Final verification
@@ -62,7 +62,7 @@ Jaime builds and runs everything inside AWS. Tick a box (`[x]`) only when it wor
 
 ## 5. Tests and evidence 🔄
 
-Automated (pytest): 40 passing so far.
+Automated (pytest): 84 passing so far.
 
 - [x] Auth tests (6)
 - [x] Event tests (7)
