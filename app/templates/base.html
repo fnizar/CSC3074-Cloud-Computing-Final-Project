@@ -13,6 +13,7 @@
       <ul>
         {% if current_user.is_authenticated %}
           {% if current_user.is_admin %}<li><a href="{{ url_for('events.create') }}">New event</a></li>{% endif %}
+          <li><a href="{{ url_for('registrations.mine') }}">My registrations</a></li>
           <li>{{ current_user.name }}{% if current_user.is_admin %} (admin){% endif %}</li>
           <li>
             <form method="post" action="{{ url_for('auth.logout') }}" style="margin:0">

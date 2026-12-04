@@ -23,6 +23,8 @@ class Config:
     SECRET_KEY = os.environ.get("APP_SECRET_KEY", "dev-only-change-me")
     SQLALCHEMY_DATABASE_URI = os.environ.get("DATABASE_URL") or _database_uri()
     # Check a pooled connection is still alive before using it (RDS closes idle ones).
+    # "safe" (default) or "naive" – naive is only for the concurrency experiment.
+    REGISTRATION_MODE = os.environ.get("REGISTRATION_MODE", "safe")
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
     REMEMBER_COOKIE_HTTPONLY = True

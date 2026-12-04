@@ -8,6 +8,7 @@ from sqlalchemy import select
 from ..auth.decorators import admin_required
 from ..extensions import db
 from ..models import Event
+from ..registrations.service import status_for
 from . import bp
 from .forms import EventForm
 
@@ -24,7 +25,8 @@ def list_events():
 @login_required
 def detail(event_id):
     event = db.get_or_404(Event, event_id)
-    return render_template("events/detail.html", event=event)
+    my_status = status_for(event_id, current_user.id)
+    return render_template("events/detail.html", event=event, my_status=my_status)
 
 
 @bp.route("/admin/events/new", methods=["GET", "POST"])

@@ -7,6 +7,20 @@
      <strong>Where:</strong> {{ event.venue }}<br>
      <strong>Places left:</strong> {{ event.places_left }} of {{ event.capacity }}</p>
   {% if event.description %}<p>{{ event.description }}</p>{% endif %}
+  {% if my_status in ('registered', 'checked_in') %}
+    <p><mark>You are registered.</mark></p>
+    <form method="post" action="{{ url_for('registrations.cancel_view', event_id=event.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="secondary">Cancel my registration</button>
+    </form>
+  {% elif event.places_left > 0 %}
+    <form method="post" action="{{ url_for('registrations.register_view', event_id=event.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit">Register</button>
+    </form>
+  {% else %}
+    <p><mark>This event is full.</mark></p>
+  {% endif %}
   {% if current_user.is_admin %}
     <footer>
       <a href="{{ url_for('events.edit', event_id=event.id) }}" role="button" class="secondary">Edit</a>

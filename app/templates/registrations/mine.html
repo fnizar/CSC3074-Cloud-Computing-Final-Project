@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>My registrations</h1>
+{% for registration, event in rows %}
+  <article>
+    <header><strong>{{ event.title }}</strong></header>
+    <p>{{ event.starts_at.strftime('%a %d %b %Y, %I:%M %p') }} · {{ event.venue }}</p>
+    <p>Status: <mark>{{ registration.status.replace('_', ' ') }}</mark></p>
+    <a href="{{ url_for('events.detail', event_id=event.id) }}">View event</a>
+  </article>
+{% else %}
+  <p>You have not registered for any events yet. <a href="{{ url_for('events.list_events') }}">Browse events</a>.</p>
+{% endfor %}
+{% endblock %}

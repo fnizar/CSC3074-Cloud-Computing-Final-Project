@@ -26,10 +26,12 @@ def create_app(config_class=Config):
     from .auth import bp as auth_bp
     from .events import bp as events_bp
     from .health import bp as health_bp
+    from .registrations import bp as registrations_bp
 
     app.register_blueprint(health_bp)
     app.register_blueprint(auth_bp)
     app.register_blueprint(events_bp)
+    app.register_blueprint(registrations_bp)
 
     @app.errorhandler(403)
     def forbidden(_error):
