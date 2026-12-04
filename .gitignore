@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Secrets – never upload these
+.env
+*.pem
+*.key
+credentials
+
+# Build output
+build/
+*.zip
+
+# Editor and system files
+.DS_Store
+Thumbs.db
