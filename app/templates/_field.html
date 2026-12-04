@@ -1,0 +1,6 @@
+{% macro field(f, type=None) %}
+  <label>{{ f.label.text }}
+    {{ f(**({'aria-invalid': 'true'} if f.errors else {})) }}
+    {% for e in f.errors %}<small>{{ e }}</small>{% endfor %}
+  </label>
+{% endmacro %}

@@ -1,6 +1,7 @@
 """Database tables: users, events and registrations."""
 from datetime import datetime
 
+from flask_login import UserMixin
 from sqlalchemy import CheckConstraint, Enum, ForeignKey, String, Text, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -8,7 +9,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 from .extensions import db
 
 
-class User(db.Model):
+class User(UserMixin, db.Model):
     __tablename__ = "users"
 
     id: Mapped[int] = mapped_column(primary_key=True)
