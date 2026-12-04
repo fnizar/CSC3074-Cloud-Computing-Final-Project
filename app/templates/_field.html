@@ -1,6 +1,10 @@
-{% macro field(f, type=None) %}
-  <label>{{ f.label.text }}
-    {{ f(**({'aria-invalid': 'true'} if f.errors else {})) }}
-    {% for e in f.errors %}<small>{{ e }}</small>{% endfor %}
-  </label>
+{% macro field(f, type=None, hint=None) %}
+  <div class="field{% if f.errors %} field--error{% endif %}">
+    {{ f.label(class_='field__label') }}
+    {{ f(**({'aria-invalid': 'true', 'aria-describedby': f.id ~ '-error'} if f.errors else {})) }}
+    {% if hint %}<small class="field__hint">{{ hint }}</small>{% endif %}
+    {% if f.errors %}
+      <small class="field__error" id="{{ f.id }}-error">{{ f.errors|join(' ') }}</small>
+    {% endif %}
+  </div>
 {% endmacro %}

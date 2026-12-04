@@ -4,40 +4,44 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Campus Events{% endblock %}</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
+  <script src="{{ url_for('static', filename='js/site.js') }}" defer></script>
 </head>
 <body>
-  <header class="container">
-    <nav>
-      <ul><li><a href="{{ url_for('events.list_events') }}"><strong>Campus Events</strong></a></li></ul>
-      <ul>
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="site-logo" href="{{ url_for('events.list_events') }}">Campus Events</a>
+      <nav class="site-nav" aria-label="Main">
         {% if current_user.is_authenticated %}
-          {% if current_user.is_admin %}<li><a href="{{ url_for('events.create') }}">New event</a></li>{% endif %}
-          <li><a href="{{ url_for('registrations.mine') }}">My registrations</a></li>
-          <li>{{ current_user.name }}{% if current_user.is_admin %} (admin){% endif %}</li>
-          <li>
-            <form method="post" action="{{ url_for('auth.logout') }}" style="margin:0">
-              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-              <button type="submit" class="secondary outline">Log out</button>
-            </form>
-          </li>
+          {% if current_user.is_admin %}<a href="{{ url_for('events.create') }}">New event</a>{% endif %}
+          <a href="{{ url_for('registrations.mine') }}">My registrations</a>
+          <span>{{ current_user.name }}{% if current_user.is_admin %} <span class="badge badge-registered">admin</span>{% endif %}</span>
+          <form method="post" action="{{ url_for('auth.logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn-outline btn-small">Log out</button>
+          </form>
         {% else %}
-          <li><a href="{{ url_for('auth.login') }}">Log in</a></li>
-          <li><a href="{{ url_for('auth.signup') }}" role="button">Sign up</a></li>
+          <a href="{{ url_for('auth.login') }}">Log in</a>
+          <a href="{{ url_for('auth.signup') }}" class="btn btn-primary btn-small">Sign up</a>
         {% endif %}
-      </ul>
-    </nav>
+      </nav>
+    </div>
   </header>
-  <main class="container">
+  <main class="site-main container">
     {% with messages = get_flashed_messages(with_categories=true) %}
       {% for category, message in messages %}
-        <article><small>{{ message }}</small></article>
+        <div class="alert alert-{{ category if category in ('success', 'error', 'warning', 'info') else 'info' }}" role="{{ 'alert' if category == 'error' else 'status' }}">
+          <p class="alert__message">{{ message }}</p>
+          <button type="button" class="alert__close" aria-label="Dismiss message">&times;</button>
+        </div>
       {% endfor %}
     {% endwith %}
     {% block content %}{% endblock %}
   </main>
-  <footer class="container">
+  <footer class="site-footer">
+    <div class="container">
     <small>Served by instance <code>{{ instance_id }}</code> in <code>{{ availability_zone }}</code> · version <code>{{ app_version }}</code></small>
+    </div>
   </footer>
 </body>
 </html>

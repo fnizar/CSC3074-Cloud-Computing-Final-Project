@@ -40,6 +40,17 @@ Jaime builds and runs everything inside AWS. Tick a box (`[x]`) only when it wor
 - [x] Structured request log: one line per request with time, instance ID, IP, method, path, status, duration → `/var/log/cer/app.log`
 - [ ] Optional extra (only if everything above is done): QR check-in page **or** waiting list – pick one
 
+## 3b. Polish and extra features (`docs/claude-code-spec.md`) 🔄
+
+- [x] **Phase A – Design system:** `app/static/css/site.css` replaces Pico (no CDN); blue/amber complementary palette with WCAG AA contrast notes; buttons, cards, badges, dismissible alerts, form error state, tables, progress bar, empty state; keyboard focus and reduced-motion support
+- [ ] Phase B – Layout (header, mobile menu, alerts, footer)
+- [ ] Phase C – Pages
+- [ ] Phase D – Search, time labels + past events, calendar file, admin dashboard, QR check-in
+- [ ] Phase E – Tests for the new features
+- [ ] Phase F – Locust load-test script
+- [ ] Phase G – README and evidence
+- [ ] Phase H – Final verification
+
 ## 4. Hand-off to Jaime for AWS 🔄
 
 - [x] `scripts/build_release.py` → `build/app-<git short hash>.zip` (app/, worker/, migrations/, deploy/, requirements.txt, VERSION) – rehearsed: unzip, install, migrate, Gunicorn serving

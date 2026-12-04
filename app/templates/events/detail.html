@@ -1,40 +1,49 @@
 {% extends "base.html" %}
 {% block title %}{{ event.title }} – Campus Events{% endblock %}
 {% block content %}
-<article>
+<p><a href="{{ url_for('events.list_events') }}">← All events</a></p>
+<article class="card">
   {% if event.poster_key %}
-    <img src="{{ file_url(event.poster_key) }}" alt="Poster for {{ event.title }}" style="max-height:420px;margin-bottom:1rem">
+    <div class="card__media" style="aspect-ratio: auto; max-height: 420px;">
+      <img src="{{ file_url(event.poster_key) }}" alt="Poster for {{ event.title }}" style="max-height: 420px; object-fit: contain; margin-inline: auto;">
+    </div>
   {% endif %}
-  <h2>{{ event.title }}</h2>
-  <p><strong>When:</strong> {{ event.starts_at.strftime('%A %d %B %Y, %I:%M %p') }}<br>
-     <strong>Where:</strong> {{ event.venue }}<br>
-     <strong>Places left:</strong> {{ event.places_left }} of {{ event.capacity }}</p>
-  {% if event.description %}<p>{{ event.description }}</p>{% endif %}
-  {% if my_status in ('registered', 'checked_in') %}
-    <p><mark>You are registered.</mark></p>
-    <form method="post" action="{{ url_for('registrations.cancel_view', event_id=event.id) }}">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <button type="submit" class="secondary">Cancel my registration</button>
-    </form>
-  {% elif event.places_left > 0 %}
-    <form method="post" action="{{ url_for('registrations.register_view', event_id=event.id) }}">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <button type="submit">Register</button>
-    </form>
-  {% else %}
-    <p><mark>This event is full.</mark></p>
-  {% endif %}
+  <div class="card__body">
+    <div class="cluster" style="margin-bottom: var(--space-3);">
+      <h1 style="margin: 0;">{{ event.title }}</h1>
+      {% if my_status == 'checked_in' %}<span class="badge badge-checked-in">Checked in</span>
+      {% elif my_status == 'registered' %}<span class="badge badge-registered">Registered</span>
+      {% elif event.places_left <= 0 %}<span class="badge badge-full">Full</span>{% endif %}
+    </div>
+    <p><strong>When:</strong> {{ event.starts_at.strftime('%A %d %B %Y, %I:%M %p') }}<br>
+       <strong>Where:</strong> {{ event.venue }}<br>
+       <strong>Places left:</strong> {{ event.places_left }} of {{ event.capacity }}</p>
+    {% if event.description %}<p>{{ event.description }}</p>{% endif %}
+    {% if my_status in ('registered', 'checked_in') %}
+      <div class="alert alert-success" role="status"><p class="alert__message">You are registered.</p></div>
+      <form method="post" action="{{ url_for('registrations.cancel_view', event_id=event.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn-danger">Cancel my registration</button>
+      </form>
+    {% elif event.places_left > 0 %}
+      <form method="post" action="{{ url_for('registrations.register_view', event_id=event.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn-accent">Register</button>
+      </form>
+    {% else %}
+      <div class="alert alert-warning" role="status"><p class="alert__message">This event is full.</p></div>
+    {% endif %}
+  </div>
   {% if current_user.is_admin %}
-    <footer>
-      <a href="{{ url_for('registrations.attendees', event_id=event.id) }}" role="button">Attendees</a>
-      <a href="{{ url_for('events.edit', event_id=event.id) }}" role="button" class="secondary">Edit</a>
-      <form method="post" action="{{ url_for('events.delete', event_id=event.id) }}" style="display:inline"
+    <div class="card__footer">
+      <a href="{{ url_for('registrations.attendees', event_id=event.id) }}" class="btn btn-primary btn-small">Attendees</a>
+      <a href="{{ url_for('events.edit', event_id=event.id) }}" class="btn btn-outline btn-small">Edit</a>
+      <form method="post" action="{{ url_for('events.delete', event_id=event.id) }}"
             onsubmit="return confirm('Delete this event and all its registrations?');">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <button type="submit" class="contrast">Delete</button>
+        <button type="submit" class="btn-danger btn-small">Delete</button>
       </form>
-    </footer>
+    </div>
   {% endif %}
 </article>
-<a href="{{ url_for('events.list_events') }}">← All events</a>
 {% endblock %}

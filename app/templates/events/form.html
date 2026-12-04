@@ -1,21 +1,23 @@
 {% extends "base.html" %}
 {% from "_field.html" import field %}
 {% block content %}
-<article>
-  <h2>{{ heading }}</h2>
-  <form method="post" enctype="multipart/form-data" novalidate>
-    {{ form.hidden_tag() }}
-    {{ field(form.title) }}
-    {{ field(form.description) }}
-    {{ field(form.venue) }}
-    {{ field(form.starts_at) }}
-    {{ field(form.capacity) }}
-    {% if event and event.poster_key %}
-      <p><small>Current poster:</small><br>
-      <img src="{{ file_url(event.poster_key) }}" alt="Current poster" style="max-height:160px"></p>
-    {% endif %}
-    {{ field(form.poster) }}
-    {{ form.submit() }}
-  </form>
-</article>
+<div class="card" style="max-width: 720px; margin-inline: auto;">
+  <div class="card__body">
+    <h1 class="card__title" style="font-size: var(--text-h2);">{{ heading }}</h1>
+    <form method="post" enctype="multipart/form-data" novalidate>
+      {{ form.hidden_tag() }}
+      {{ field(form.title) }}
+      {{ field(form.description) }}
+      {{ field(form.venue) }}
+      {{ field(form.starts_at) }}
+      {{ field(form.capacity) }}
+      {% if event and event.poster_key %}
+        <p><small class="muted">Current poster:</small><br>
+        <img src="{{ file_url(event.poster_key) }}" alt="Current poster" style="max-height: 160px; border-radius: var(--radius-sm);"></p>
+      {% endif %}
+      {{ field(form.poster) }}
+      {{ form.submit(class_='btn btn-primary') }}
+    </form>
+  </div>
+</div>
 {% endblock %}

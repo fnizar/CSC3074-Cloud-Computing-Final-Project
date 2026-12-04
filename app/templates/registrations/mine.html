@@ -1,24 +1,42 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>My registrations</h1>
-{% for registration, event in rows %}
-  <article>
-    <header><strong>{{ event.title }}</strong></header>
-    <p>{{ event.starts_at.strftime('%a %d %b %Y, %I:%M %p') }} · {{ event.venue }}</p>
-    <p>Status: <mark>{{ registration.status.replace('_', ' ') }}</mark></p>
-    {% if registration.ticket_key %}
-      <p><img src="{{ file_url(registration.ticket_key) }}" alt="QR ticket for {{ event.title }}" width="200" height="200"><br>
-      <small>Show this QR code at the entrance.</small></p>
-    {% else %}
-      <p><small>Your ticket is being prepared. Refresh in a few seconds.</small></p>
-      <form method="post" action="{{ url_for('registrations.resend_ticket', registration_id=registration.id) }}">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <button type="submit" class="secondary outline">Resend ticket</button>
-      </form>
-    {% endif %}
-    <a href="{{ url_for('events.detail', event_id=event.id) }}">View event</a>
-  </article>
+<div class="page-header">
+  <h1 class="page-header__title">My registrations</h1>
+</div>
+{% if rows %}
+<div class="grid">
+  {% for registration, event in rows %}
+    <article class="card">
+      <div class="card__body">
+        <div class="cluster" style="justify-content: space-between; margin-bottom: var(--space-2);">
+          <h2 class="card__title" style="margin: 0;">{{ event.title }}</h2>
+          {% if registration.status == 'checked_in' %}<span class="badge badge-checked-in">Checked in</span>
+          {% elif registration.status == 'cancelled' %}<span class="badge badge-cancelled">Cancelled</span>
+          {% else %}<span class="badge badge-registered">{{ registration.status.replace('_', ' ')|capitalize }}</span>{% endif %}
+        </div>
+        <p class="card__meta">{{ event.starts_at.strftime('%a %d %b %Y, %I:%M %p') }} · {{ event.venue }}</p>
+        {% if registration.ticket_key %}
+          <img src="{{ file_url(registration.ticket_key) }}" alt="QR ticket for {{ event.title }}" width="200" height="200">
+          <p><small class="muted">Show this QR code at the entrance.</small></p>
+        {% else %}
+          <p><small class="muted">Your ticket is being prepared. Refresh in a few seconds.</small></p>
+          <form method="post" action="{{ url_for('registrations.resend_ticket', registration_id=registration.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn-outline btn-small">Resend ticket</button>
+          </form>
+        {% endif %}
+      </div>
+      <div class="card__footer">
+        <a class="btn btn-outline btn-small" href="{{ url_for('events.detail', event_id=event.id) }}">View event</a>
+      </div>
+    </article>
+  {% endfor %}
+</div>
 {% else %}
-  <p>You have not registered for any events yet. <a href="{{ url_for('events.list_events') }}">Browse events</a>.</p>
-{% endfor %}
+  <div class="empty-state">
+    <p class="empty-state__title">No registrations yet</p>
+    <p class="empty-state__text">You have not registered for any events yet.</p>
+    <a class="btn btn-primary" href="{{ url_for('events.list_events') }}">Browse events</a>
+  </div>
+{% endif %}
 {% endblock %}
