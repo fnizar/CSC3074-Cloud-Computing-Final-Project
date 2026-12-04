@@ -8,6 +8,27 @@ Also read before starting:
 - `docs/nuha-checklist.md` – what is done and what is left
 - `docs/handoff-jaime.md` – the contract with the AWS side (must not break)
 
+## First prompt (Nuha pastes this into Claude Code)
+
+```
+I'm Nuha. This is my CSC3074 Cloud Computing group project (Campus Event Registration on AWS). I've attached claude-code-spec.md – it's the full plan for what you need to do.
+
+Before starting:
+1. Run git pull so you have the latest code.
+2. Read CLAUDE.md, docs/claude-code-spec.md, docs/nuha-checklist.md and docs/handoff-jaime.md.
+3. Check Docker's MySQL is running (docker compose ps) and run the tests (.venv\Scripts\python -m pytest) so we know everything passes before you change anything.
+
+Then do Phase A (design system) only.
+
+Rules:
+- Never add Co-Authored-By or any AI attribution to commits or files.
+- Explain each step to me simply, like I'm a beginner. I'm on Windows with PowerShell.
+- Run the tests before every commit.
+- When Phase A is finished, stop and tell me exactly what to open in the browser to check it. Don't start Phase B until I say so.
+```
+
+After each phase Nuha replies, e.g. "looks good, do Phase B", or says what to change.
+
 ## How to work
 
 1. Do the phases **in order**. One phase = one or more small commits.
