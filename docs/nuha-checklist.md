@@ -48,7 +48,8 @@ Jaime builds and runs everything inside AWS. Tick a box (`[x]`) only when it wor
 - [x] **Phase D – Extra features:** search + date/places filters on `/` (shareable URL, bad dates ignored); "Today / Tomorrow / Starts in N days / Started" labels; `/events/past` archive; `/events/<id>/calendar.ics` (hand-written iCalendar, registered students or admins only); `/admin` dashboard (COUNT/SUM/AVG queries, CSS fill bars); `/admin/checkin` QR check-in (signed code check, row lock, camera scan with BarcodeDetector where supported)
 - [x] **Phase E – Tests:** 44 new tests (84 in total) for search/filter, time labels, past events, `.ics` (content type, fields, escaping, folding, access), dashboard (403, totals), check-in (valid, already, forged, other key, cancelled, seats unchanged, 403) and layout (footer line, admin-only nav)
 - [x] **Phase F – Load test:** `flask seed-load-test` / `flask clean-load-test`; `loadtest/locustfile.py` (login with CSRF, weighted browse/search/register+cancel tasks, failure report); `loadtest/README.md`; local run 20 users × 60 s → 466 requests, 0 failures
-- [ ] Phase G – README and evidence
+- [x] **Phase G – Docs:** README "Features" section, screenshot placeholders (`docs/screenshots/README.md`), local page addresses, load-test section; AI use log updated; `docs/handoff-jaime.md` unchanged (nothing in the AWS contract changed)
+- [ ] **Screenshots to take myself** → `evidence/nuha/`: concurrency experiment (safe + naive), home page, event detail, check-in success, dashboard, Locust summary; and the 4 README screenshots → `docs/screenshots/`
 - [ ] Phase H – Final verification
 
 ## 4. Hand-off to Jaime for AWS 🔄

@@ -7,6 +7,35 @@ Admins create events with posters, set capacity, and export attendee lists.
 The application runs on EC2 instances behind an Application Load Balancer across two
 Availability Zones, scales with Auto Scaling, stores files in S3 and data in RDS MySQL.
 
+## Features
+
+**Students**
+- Browse upcoming events as cards (poster, date, places-left bar, Full / Almost full badges)
+- Search by title, venue or description; filter by date range and "only events with places left" (the search stays in the URL, so it can be shared)
+- Register and cancel – capacity-safe, so an event can never be overbooked even with many servers
+- My registrations: ticket-style cards with a QR code, status (Registered / Checked in) and **Add to calendar** (`.ics` file)
+- Past events archive; friendly labels such as "Today", "Tomorrow", "Starts in 3 days"
+
+**Admins**
+- Create, edit and delete events with a poster image (preview before upload, stored in S3)
+- Dashboard: upcoming events, total registrations, check-ins and average fill rate, with fill-rate bars per event
+- Attendee list with summary cards and CSV export (to S3, downloaded through a 5-minute presigned link)
+- **QR check-in** at the door: paste or scan the ticket code (camera scanning where the browser supports `BarcodeDetector`); forged, cancelled and repeated tickets are rejected
+
+**Cloud and operations**
+- Every page footer shows the EC2 instance ID, Availability Zone and release version (proves load balancing)
+- `/health` endpoint for the load balancer; one structured log line per request
+- QR tickets made in the background by a worker reading from SQS
+- Responsive design (phone, tablet, laptop), keyboard accessible, WCAG AA colour contrast, no external CSS or fonts
+
+### Screenshots
+
+| Home page | Event detail |
+|---|---|
+| ![Home page with event cards](docs/screenshots/home.png) | ![Event detail page](docs/screenshots/event-detail.png) |
+| **Admin dashboard** | **QR check-in** |
+| ![Admin dashboard](docs/screenshots/dashboard.png) | ![Successful check-in](docs/screenshots/checkin.png) |
+
 ## Team
 
 | Member | Role |
@@ -16,7 +45,8 @@ Availability Zones, scales with Auto Scaling, stores files in S3 and data in RDS
 
 ## Tech stack
 
-Python 3.12, Flask, MySQL 8, SQLAlchemy, boto3, Gunicorn, Nginx,
+Python 3.12, Flask, MySQL 8, SQLAlchemy, boto3, Gunicorn, Nginx, plain CSS and vanilla
+JavaScript (no front-end framework or build step), Locust for load testing,
 AWS (EC2, ALB, Auto Scaling, RDS, S3, SQS, CloudWatch, Parameter Store, CloudFormation)
 
 ## Repository structure
@@ -50,6 +80,18 @@ py -3.12 -m venv .venv
 Without `S3_BUCKET` and `SQS_QUEUE_URL`, files are saved in `instance/uploads/` and QR
 tickets are made straight away, so the whole app works without AWS.
 
+Tip: add `--debug` to the `run` command while working on templates or CSS, so changes
+show up when you refresh the page.
+
+| Page | Address |
+|---|---|
+| Events (home, search) | http://127.0.0.1:5000/ |
+| Past events | http://127.0.0.1:5000/events/past |
+| My registrations | http://127.0.0.1:5000/my/registrations |
+| Admin dashboard | http://127.0.0.1:5000/admin |
+| QR check-in | http://127.0.0.1:5000/admin/checkin |
+| Health check | http://127.0.0.1:5000/health |
+
 ## Tests
 
 ```powershell
@@ -64,6 +106,21 @@ Concurrency experiment (deep dive, test T7):
 .venv\Scripts\python scripts\concurrency_experiment.py --mode safe
 .venv\Scripts\python scripts\concurrency_experiment.py --mode naive
 ```
+
+## Load testing
+
+A [Locust](https://locust.io) script simulates many students logging in, browsing,
+searching and registering. Full instructions: [loadtest/README.md](loadtest/README.md).
+
+```powershell
+.venv\Scripts\python -m flask --app app:create_app seed-load-test --students 200 --events 5 --capacity 1000
+.venv\Scripts\python -m locust -f loadtest/locustfile.py --host http://127.0.0.1:5000 --headless --users 20 --spawn-rate 5 --run-time 60s --csv loadtest/results/local
+.venv\Scripts\python -m flask --app app:create_app clean-load-test
+```
+
+Against AWS, use `--host http://<ALB address>`. Logging in uses scrypt password hashing,
+which is CPU-heavy, so ramping up users pushes the web instances past the 50 % CPU
+scaling target.
 
 ## Deploying
 
