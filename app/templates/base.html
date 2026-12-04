@@ -36,7 +36,9 @@
           {% if current_user.is_authenticated %}
             {{ nav_link('registrations.mine', 'My registrations') }}
             {% if current_user.is_admin %}
+              {{ nav_link('admin.dashboard', 'Dashboard') }}
               {{ nav_link('events.create', 'New event') }}
+              {{ nav_link('admin.checkin', 'Check-in') }}
             {% endif %}
           {% endif %}
         </div>
@@ -78,6 +80,7 @@
         <p class="site-footer__about"><strong>Campus Events</strong> – find, register for and check in to campus events. A CSC3074 Cloud Computing project running on AWS.</p>
         <nav class="site-footer__links" aria-label="Footer">
           <a href="{{ url_for('events.list_events') }}">Upcoming events</a>
+          <a href="{{ url_for('events.past_events') }}">Past events</a>
           {% if current_user.is_authenticated %}<a href="{{ url_for('registrations.mine') }}">My registrations</a>{% endif %}
           <a href="{{ url_for('health.health') }}">Health check</a>
         </nav>

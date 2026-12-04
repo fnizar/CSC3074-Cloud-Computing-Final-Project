@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Check-in – Campus Events{% endblock %}
+{% block head %}<script src="{{ url_for('static', filename='js/checkin.js') }}" defer></script>{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-header__title">Check-in</h1>
+    <p class="page-header__subtitle">Scan a student's QR ticket, or paste the ticket code.</p>
+  </div>
+</div>
+
+<div class="checkin">
+  <div class="checkin__result" aria-live="assertive">
+    {% if result %}
+      {% if result.kind == 'checked_in' %}
+        <div class="alert alert-success checkin__alert" role="status">
+          <div class="alert__message">
+            <p class="checkin__headline">✓ Checked in</p>
+            <p><strong>{{ result.student.name }}</strong> · {{ result.event.title }}</p>
+          </div>
+        </div>
+      {% elif result.kind == 'already' %}
+        <div class="alert alert-warning checkin__alert" role="alert">
+          <div class="alert__message">
+            <p class="checkin__headline">Already checked in</p>
+            <p><strong>{{ result.student.name }}</strong> was already checked in for {{ result.event.title }}. Nothing was changed.</p>
+          </div>
+        </div>
+      {% elif result.kind == 'cancelled' %}
+        <div class="alert alert-error checkin__alert" role="alert">
+          <div class="alert__message">
+            <p class="checkin__headline">Registration cancelled</p>
+            <p><strong>{{ result.student.name }}</strong> cancelled their registration for {{ result.event.title }}. Do not admit with this ticket.</p>
+          </div>
+        </div>
+      {% else %}
+        <div class="alert alert-error checkin__alert" role="alert">
+          <div class="alert__message">
+            <p class="checkin__headline">This is not a valid ticket</p>
+            <p>The code was not issued by this system or has been changed.</p>
+          </div>
+        </div>
+      {% endif %}
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card__body">
+      <form method="post" action="{{ url_for('admin.checkin') }}" id="checkin-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="field">
+          <label class="field__label" for="code">Ticket code</label>
+          <input type="text" id="code" name="code" autocomplete="off" autocapitalize="off" spellcheck="false"
+                 placeholder="CER-TICKET:…" required autofocus aria-describedby="code-hint">
+          <small class="field__hint" id="code-hint">A USB QR scanner types the code here and presses Enter for you.</small>
+        </div>
+        <div class="cluster">
+          <button type="submit" class="btn-primary">Check in</button>
+          <button type="button" class="btn-accent" id="scan-start" hidden>Scan with camera</button>
+        </div>
+      </form>
+      <div class="scanner" id="scanner" hidden>
+        <video id="scanner-video" playsinline muted></video>
+        <p class="muted small" id="scanner-status">Point the camera at the QR code.</p>
+        <button type="button" class="btn-outline btn-small" id="scan-stop">Stop camera</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

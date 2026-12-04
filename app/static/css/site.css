@@ -124,6 +124,9 @@
 
 html { -webkit-text-size-adjust: 100%; }
 
+/* The hidden attribute always wins, even over components that set display. */
+[hidden] { display: none !important; }
+
 body {
   margin: 0;
   min-height: 100vh;
@@ -627,6 +630,44 @@ input[type="checkbox"], input[type="radio"] { width: 1.125rem; height: 1.125rem;
 .btn-on-dark:hover { border-color: #FFFFFF; }
 @media (max-width: 600px) { .hero { padding: var(--space-6) var(--space-5); } }
 
+/* ---------- Search / filter bar ---------- */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3) var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  margin-bottom: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+.filters__field { flex: 1 1 150px; }
+.filters__field--grow { flex: 3 1 240px; }
+.filters__check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  margin: 0;
+  font-weight: 500;
+  cursor: pointer;
+}
+.filters button { flex: 0 0 auto; }
+@media (max-width: 600px) { .filters button { width: 100%; } }
+.results-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+  color: var(--color-muted);
+}
+.results-bar__count { margin: 0; }
+.results-bar__count strong { color: var(--color-text); }
+
 /* ---------- Posters ---------- */
 .poster { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: var(--color-primary-tint); }
 .poster img { width: 100%; height: 100%; object-fit: cover; }
@@ -842,6 +883,30 @@ input[type="checkbox"], input[type="radio"] { width: 1.125rem; height: 1.125rem;
 .stat--success { border-top-color: var(--color-success); }
 .stat--accent { border-top-color: var(--color-accent); }
 .stat--muted { border-top-color: #9AA4B5; }
+
+/* ---------- Dashboard ---------- */
+.section-title { font-size: var(--text-h3); margin-top: var(--space-6); }
+.table__fill { min-width: 160px; }
+.fill { display: flex; align-items: center; gap: var(--space-3); }
+.fill .progress { flex: 1 1 auto; }
+.fill__value { min-width: 3ch; font-weight: 700; font-size: var(--text-small); text-align: right; }
+.table__actions { white-space: nowrap; text-align: right; }
+.table__actions .btn + .btn { margin-left: var(--space-1); }
+
+/* ---------- Check-in ---------- */
+.checkin { max-width: 640px; }
+.checkin__alert { padding: var(--space-4) var(--space-5); }
+.checkin__alert p { margin: 0; }
+.checkin__headline { font-size: var(--text-h3); font-weight: 800; margin-bottom: var(--space-1) !important; }
+.scanner { margin-top: var(--space-4); display: grid; gap: var(--space-2); justify-items: start; }
+.scanner video {
+  width: 100%;
+  max-width: 420px;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--radius);
+  background: #0F1B44;
+}
 
 /* ---------- Motion: respect people who ask for less animation ---------- */
 @media (prefers-reduced-motion: reduce) {

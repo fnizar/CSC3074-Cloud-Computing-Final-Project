@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Dashboard – Campus Events{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-header__title">Dashboard</h1>
+    <p class="page-header__subtitle">How upcoming events are filling up.</p>
+  </div>
+  <div class="page-header__actions">
+    <a class="btn btn-accent" href="{{ url_for('admin.checkin') }}">Check-in</a>
+    <a class="btn btn-primary" href="{{ url_for('events.create') }}">New event</a>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="stat"><span class="stat__value">{{ totals.upcoming }}</span><span class="stat__label">Upcoming events</span></div>
+  <div class="stat stat--accent"><span class="stat__value">{{ totals.registrations }}</span><span class="stat__label">Total registrations</span></div>
+  <div class="stat stat--success"><span class="stat__value">{{ totals.checkins }}</span><span class="stat__label">Check-ins</span></div>
+  <div class="stat stat--muted"><span class="stat__value">{{ totals.avg_fill }}%</span><span class="stat__label">Average fill rate (upcoming)</span></div>
+</div>
+
+<h2 class="section-title">Upcoming events</h2>
+{% if rows %}
+<div class="table-wrap">
+<table class="table">
+  <caption class="visually-hidden">Upcoming events with how full they are</caption>
+  <thead>
+    <tr><th scope="col">Event</th><th scope="col">Date</th><th scope="col" class="table__fill">Fill rate</th><th scope="col">Places left</th><th scope="col">Checked in</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr>
+  </thead>
+  <tbody>
+  {% for event, checked_in in rows %}
+    {% set pct = ((event.seats_taken * 100 / event.capacity)|round(0, 'floor')|int) if event.capacity else 100 %}
+    <tr>
+      <td><a href="{{ url_for('events.detail', event_id=event.id) }}"><strong>{{ event.title }}</strong></a><br><small class="muted">{{ event.venue }}</small></td>
+      <td>{{ event.starts_at.strftime('%d %b %Y') }}<br><small class="muted">{{ event.starts_at|time_label }}</small></td>
+      <td class="table__fill">
+        <div class="fill">
+          <div class="progress{% if event.places_left <= 0 %} progress--full{% elif pct >= 80 %} progress--warn{% endif %}"
+               role="progressbar" aria-label="Fill rate for {{ event.title }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ pct }}">
+            <div class="progress__bar" style="width: {{ pct }}%"></div>
+          </div>
+          <span class="fill__value">{{ pct }}%</span>
+        </div>
+      </td>
+      <td>{{ event.places_left }} <span class="muted">/ {{ event.capacity }}</span></td>
+      <td>{{ checked_in }}</td>
+      <td class="table__actions">
+        <a class="btn btn-outline btn-small" href="{{ url_for('registrations.attendees', event_id=event.id) }}">Attendees</a>
+        <a class="btn btn-outline btn-small" href="{{ url_for('events.edit', event_id=event.id) }}">Edit</a>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+  <div class="empty-state">
+    <p class="empty-state__title">No upcoming events</p>
+    <p class="empty-state__text">Create an event and it will show up here.</p>
+    <a class="btn btn-primary" href="{{ url_for('events.create') }}">New event</a>
+  </div>
+{% endif %}
+{% endblock %}

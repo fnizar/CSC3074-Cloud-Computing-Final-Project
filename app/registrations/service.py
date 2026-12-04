@@ -123,6 +123,37 @@ def cancel(event_id, user_id):
     return Result.CANCELLED
 
 
+class CheckIn(str, Enum):
+    CHECKED_IN = "checked_in"
+    ALREADY = "already"
+    CANCELLED = "cancelled"
+    NOT_FOUND = "not_found"
+
+
+def check_in(registration_id):
+    """Mark a registration as checked in at the door. Returns (CheckIn, registration).
+
+    The row is locked (SELECT ... FOR UPDATE) so if two scanners read the same ticket
+    at once, the second waits, then sees "checked_in" and reports ALREADY.
+    seats_taken is not changed: a checked-in student still holds their place.
+    """
+    registration = db.session.scalar(
+        select(Registration).where(Registration.id == registration_id).with_for_update()
+    )
+    if registration is None:
+        db.session.rollback()
+        return CheckIn.NOT_FOUND, None
+    if registration.status == "cancelled":
+        db.session.rollback()
+        return CheckIn.CANCELLED, registration
+    if registration.status == "checked_in":
+        db.session.rollback()
+        return CheckIn.ALREADY, registration
+    registration.status = "checked_in"
+    db.session.commit()
+    return CheckIn.CHECKED_IN, registration
+
+
 def _why_not_open(event_id):
     event = db.session.get(Event, event_id)
     if event is None:

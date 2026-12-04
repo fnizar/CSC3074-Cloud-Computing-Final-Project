@@ -23,6 +23,7 @@ def create_app(config_class=Config):
     def load_user(user_id):
         return db.session.get(models.User, int(user_id))
 
+    from .admin import bp as admin_bp
     from .auth import bp as auth_bp
     from .events import bp as events_bp
     from .health import bp as health_bp
@@ -32,6 +33,7 @@ def create_app(config_class=Config):
     app.register_blueprint(auth_bp)
     app.register_blueprint(events_bp)
     app.register_blueprint(registrations_bp)
+    app.register_blueprint(admin_bp)
 
     from .instance_info import app_version, detect
 

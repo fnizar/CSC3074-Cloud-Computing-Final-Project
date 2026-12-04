@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "_event.html" import event_card with context %}
+{% block title %}Past events – Campus Events{% endblock %}
+{% block content %}
+<p class="back-link"><a href="{{ url_for('events.list_events') }}">← Upcoming events</a></p>
+<div class="page-header">
+  <div>
+    <h1 class="page-header__title">Past events</h1>
+    <p class="page-header__subtitle">An archive of events that have already taken place, newest first.</p>
+  </div>
+</div>
+{% if events %}
+  <div class="grid">
+    {% for event in events %}
+      {{ event_card(event, past=True) }}
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty-state">
+    <p class="empty-state__title">No past events yet</p>
+    <p class="empty-state__text">Once events have taken place they are kept here.</p>
+    <a class="btn btn-primary" href="{{ url_for('events.list_events') }}">See upcoming events</a>
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,12 +1,13 @@
 """Event pages: anyone logged in can browse; only admins can create, edit or delete."""
-from datetime import datetime
+from datetime import datetime, time, timedelta
 
-from flask import abort, flash, redirect, render_template, url_for
+from flask import abort, flash, make_response, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
-from sqlalchemy import select
+from sqlalchemy import or_, select
 
 from ..auth.decorators import admin_required
 from .. import storage
+from ..ical import event_ics
 from ..extensions import db
 from ..models import Event, Registration
 from ..registrations.service import status_for
@@ -16,10 +17,63 @@ from .forms import EventForm
 
 @bp.get("/")
 def list_events():
-    upcoming = db.session.scalars(
-        select(Event).where(Event.starts_at >= datetime.now()).order_by(Event.starts_at)
+    filters = _read_filters(request.args)
+    query = select(Event).where(Event.starts_at >= datetime.now())
+    query = _apply_filters(query, filters)
+    upcoming = db.session.scalars(query.order_by(Event.starts_at)).all()
+    return render_template("events/list.html", events=upcoming, my_statuses=_my_statuses(),
+                           filters=filters, filtering=_is_filtering(filters))
+
+
+@bp.get("/events/past")
+def past_events():
+    """Read-only archive of events that have already started, newest first."""
+    past = db.session.scalars(
+        select(Event).where(Event.starts_at < datetime.now()).order_by(Event.starts_at.desc())
     ).all()
-    return render_template("events/list.html", events=upcoming, my_statuses=_my_statuses())
+    return render_template("events/past.html", events=past)
+
+
+def _parse_date(value):
+    """'2026-12-31' → date, or None for empty or invalid input (ignored, not an error)."""
+    try:
+        return datetime.strptime((value or "").strip(), "%Y-%m-%d").date()
+    except ValueError:
+        return None
+
+
+def _read_filters(args):
+    return {
+        "q": (args.get("q") or "").strip()[:100],
+        "date_from": _parse_date(args.get("from")),
+        "date_to": _parse_date(args.get("to")),
+        "available": args.get("available") == "1",
+    }
+
+
+def _is_filtering(filters):
+    return bool(filters["q"] or filters["date_from"] or filters["date_to"] or filters["available"])
+
+
+def _apply_filters(query, filters):
+    """Adds SQL WHERE conditions for the search form. All done by the database."""
+    if filters["q"]:
+        # Escape the LIKE wildcards so a search for "100%" means the text "100%".
+        text = filters["q"].replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        pattern = f"%{text}%"
+        query = query.where(or_(
+            Event.title.ilike(pattern, escape="\\"),
+            Event.venue.ilike(pattern, escape="\\"),
+            Event.description.ilike(pattern, escape="\\"),
+        ))
+    if filters["date_from"]:
+        query = query.where(Event.starts_at >= datetime.combine(filters["date_from"], time.min))
+    if filters["date_to"]:
+        # "To 31 Dec" includes the whole of 31 Dec.
+        query = query.where(Event.starts_at < datetime.combine(filters["date_to"] + timedelta(days=1), time.min))
+    if filters["available"]:
+        query = query.where(Event.seats_taken < Event.capacity)
+    return query
 
 
 def _my_statuses():
@@ -40,6 +94,20 @@ def detail(event_id):
     event = db.get_or_404(Event, event_id)
     my_status = status_for(event_id, current_user.id)
     return render_template("events/detail.html", event=event, my_status=my_status)
+
+
+@bp.get("/events/<int:event_id>/calendar.ics")
+@login_required
+def calendar_file(event_id):
+    """Add-to-calendar file. Only for students registered for the event, or admins."""
+    event = db.get_or_404(Event, event_id)
+    if not current_user.is_admin and status_for(event_id, current_user.id) not in ("registered", "checked_in"):
+        abort(403)
+    body = event_ics(event)
+    response = make_response(body)
+    response.headers["Content-Type"] = "text/calendar; charset=utf-8"
+    response.headers["Content-Disposition"] = f'attachment; filename="event-{event.id}.ics"'
+    return response
 
 
 @bp.route("/admin/events/new", methods=["GET", "POST"])

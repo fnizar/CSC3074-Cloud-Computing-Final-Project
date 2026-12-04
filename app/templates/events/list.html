@@ -23,12 +23,47 @@
         <p class="page-header__subtitle"><a href="{{ url_for('auth.login') }}">Log in</a> to register for an event.</p>
       {% endif %}
     </div>
+    <div class="page-header__actions">
+      <a class="btn btn-outline btn-small" href="{{ url_for('events.past_events') }}">Past events</a>
+    </div>
   </div>
+
+  <form class="filters" method="get" action="{{ url_for('events.list_events') }}#events" role="search" aria-label="Search events">
+    <div class="filters__field filters__field--grow">
+      <label class="field__label" for="q">Search</label>
+      <input type="search" id="q" name="q" value="{{ filters.q }}" placeholder="Title, venue or description" maxlength="100">
+    </div>
+    <div class="filters__field">
+      <label class="field__label" for="from">From</label>
+      <input type="date" id="from" name="from" value="{{ filters.date_from or '' }}">
+    </div>
+    <div class="filters__field">
+      <label class="field__label" for="to">To</label>
+      <input type="date" id="to" name="to" value="{{ filters.date_to or '' }}">
+    </div>
+    <label class="filters__check">
+      <input type="checkbox" name="available" value="1"{% if filters.available %} checked{% endif %}>
+      Only events with places left
+    </label>
+    <button type="submit" class="btn-primary">Search</button>
+  </form>
+
+  <div class="results-bar" aria-live="polite">
+    <p class="results-bar__count"><strong>{{ events|length }}</strong> {{ 'event' if events|length == 1 else 'events' }} found</p>
+    {% if filtering %}<a href="{{ url_for('events.list_events') }}#events">Clear filters</a>{% endif %}
+  </div>
+
   {% if events %}
     <div class="grid">
       {% for event in events %}
         {{ event_card(event, my_statuses.get(event.id)) }}
       {% endfor %}
+    </div>
+  {% elif filtering %}
+    <div class="empty-state">
+      <p class="empty-state__title">No events match your search</p>
+      <p class="empty-state__text">Try different words, a wider date range, or clear the filters.</p>
+      <a class="btn btn-outline" href="{{ url_for('events.list_events') }}#events">Clear filters</a>
     </div>
   {% else %}
     <div class="empty-state">

@@ -27,6 +27,9 @@
         </dl>
         <div class="cluster ticket__actions">
           <a class="btn btn-outline btn-small" href="{{ url_for('events.detail', event_id=event.id) }}">View event</a>
+          {% if not is_past %}
+            <a class="btn btn-outline btn-small" href="{{ url_for('events.calendar_file', event_id=event.id) }}">Add to calendar</a>
+          {% endif %}
           {% if registration.status == 'registered' and not is_past %}
             <form method="post" action="{{ url_for('registrations.cancel_view', event_id=event.id) }}"
                   onsubmit="return confirm('Cancel your registration for {{ event.title|e }}?');">
