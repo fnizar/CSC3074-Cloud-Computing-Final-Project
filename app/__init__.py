@@ -12,6 +12,10 @@ def create_app(config_class=Config):
     db.init_app(app)
     migrate.init_app(app, db)
 
+    from . import models  # noqa: F401  (registers the tables with SQLAlchemy)
+    from .commands import create_admin
+    app.cli.add_command(create_admin)
+
     from .health import bp as health_bp
     app.register_blueprint(health_bp)
 

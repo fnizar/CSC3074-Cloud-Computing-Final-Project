@@ -1,0 +1,83 @@
+"""Database tables: users, events and registrations."""
+from datetime import datetime
+
+from sqlalchemy import CheckConstraint, Enum, ForeignKey, String, Text, UniqueConstraint, func
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+from werkzeug.security import check_password_hash, generate_password_hash
+
+from .extensions import db
+
+
+class User(db.Model):
+    __tablename__ = "users"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(100))
+    email: Mapped[str] = mapped_column(String(255), unique=True)
+    password_hash: Mapped[str] = mapped_column(String(255))
+    role: Mapped[str] = mapped_column(
+        Enum("student", "admin", name="user_role"), default="student", server_default="student"
+    )
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+    registrations: Mapped[list["Registration"]] = relationship(back_populates="user")
+
+    def set_password(self, password):
+        self.password_hash = generate_password_hash(password)
+
+    def check_password(self, password):
+        return check_password_hash(self.password_hash, password)
+
+    @property
+    def is_admin(self):
+        return self.role == "admin"
+
+
+class Event(db.Model):
+    __tablename__ = "events"
+    __table_args__ = (
+        CheckConstraint("capacity > 0", name="ck_events_capacity_positive"),
+        CheckConstraint(
+            "seats_taken >= 0 AND seats_taken <= capacity", name="ck_events_seats_within_capacity"
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    title: Mapped[str] = mapped_column(String(200))
+    description: Mapped[str | None] = mapped_column(Text)
+    venue: Mapped[str] = mapped_column(String(200))
+    starts_at: Mapped[datetime]
+    capacity: Mapped[int]
+    # Kept in step with registrations by the capacity-safe registration transaction.
+    seats_taken: Mapped[int] = mapped_column(default=0, server_default="0")
+    poster_key: Mapped[str | None] = mapped_column(String(500))
+    created_by: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+    registrations: Mapped[list["Registration"]] = relationship(back_populates="event")
+
+    @property
+    def places_left(self):
+        return self.capacity - self.seats_taken
+
+
+class Registration(db.Model):
+    __tablename__ = "registrations"
+    __table_args__ = (
+        # One registration row per student per event, even under concurrent requests.
+        UniqueConstraint("event_id", "user_id", name="uq_registrations_event_user"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    event_id: Mapped[int] = mapped_column(ForeignKey("events.id"))
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    status: Mapped[str] = mapped_column(
+        Enum("registered", "cancelled", "checked_in", name="registration_status"),
+        default="registered",
+        server_default="registered",
+    )
+    ticket_key: Mapped[str | None] = mapped_column(String(500))
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+    event: Mapped["Event"] = relationship(back_populates="registrations")
+    user: Mapped["User"] = relationship(back_populates="registrations")
