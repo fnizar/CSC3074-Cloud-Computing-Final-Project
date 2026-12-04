@@ -30,9 +30,9 @@ Jaime builds and runs everything inside AWS. Tick a box (`[x]`) only when it wor
 ## 3. Remaining features 🔄
 
 - [x] **Event posters** – upload image (checked to be a real image, max 5 MB), store in S3 `posters/`, show through a 5-minute presigned link
-- [ ] **Instance footer** – every page shows the EC2 instance ID and Availability Zone (shows "local" on my laptop)
-- [ ] **Attendee list** (admin) – names, emails, status, registration count
-- [ ] **CSV export** (admin) – written to S3 `exports/`, downloaded through a presigned link
+- [x] **Instance footer** – every page shows the EC2 instance ID, Availability Zone and release version (IMDSv2; shows "local" on my laptop); `/health` also reports them
+- [x] **Attendee list** (admin) – names, emails, status, registration count
+- [x] **CSV export** (admin) – written to S3 `exports/`, downloaded through a presigned link; spreadsheet formula injection blocked
 - [ ] **Ticket queue** – after a registration commits, send a job to SQS (only after commit)
 - [ ] **Ticket worker** (`worker/worker.py`) – read SQS, make QR code, save `tickets/<id>.png`, set `ticket_key`, delete message only after success
 - [ ] **QR ticket** shown on My registrations through a 5-minute presigned link; "resend ticket" button if the job failed
@@ -51,12 +51,12 @@ Jaime builds and runs everything inside AWS. Tick a box (`[x]`) only when it wor
 
 ## 5. Tests and evidence 🔄
 
-Automated (pytest): 25 passing so far.
+Automated (pytest): 29 passing so far.
 
 - [x] Auth tests (6)
 - [x] Event tests (7)
 - [x] Registration tests (7), including capacity and duplicates
-- [x] Storage tests with moto: posters and presigned URLs (exports still to add)
+- [x] Storage tests with moto: posters, CSV exports and presigned URLs
 - [ ] Worker tests with moto (SQS message → QR in S3 → `ticket_key` set)
 - [ ] Concurrency experiment run on my laptop, screenshots saved (safe = CORRECT, naive = OVERBOOKED)
 - [ ] Locust load-test script `loadtest/locustfile.py` (log in, list, open event, register + a CPU-heavy page)

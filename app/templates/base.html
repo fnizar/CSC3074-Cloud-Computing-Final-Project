@@ -36,5 +36,8 @@
     {% endwith %}
     {% block content %}{% endblock %}
   </main>
+  <footer class="container">
+    <small>Served by instance <code>{{ instance_id }}</code> in <code>{{ availability_zone }}</code> · version <code>{{ app_version }}</code></small>
+  </footer>
 </body>
 </html>

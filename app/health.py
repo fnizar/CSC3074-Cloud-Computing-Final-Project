@@ -15,7 +15,12 @@ bp = Blueprint("health", __name__)
 def health():
     try:
         db.session.execute(text("SELECT 1"))
-        return {"status": "ok", "database": "reachable"}, 200
+        return {
+            "status": "ok",
+            "database": "reachable",
+            "instance": current_app.config.get("INSTANCE_ID"),
+            "zone": current_app.config.get("AVAILABILITY_ZONE"),
+        }, 200
     except Exception:
         current_app.logger.exception("Health check failed: database unreachable")
         db.session.rollback()

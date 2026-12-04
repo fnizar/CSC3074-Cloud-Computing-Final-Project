@@ -11,6 +11,7 @@ class TestConfig(Config):
     SQLALCHEMY_DATABASE_URI = "sqlite://"
     SQLALCHEMY_ENGINE_OPTIONS = {}
     WTF_CSRF_ENABLED = False
+    DETECT_INSTANCE = False
 
 
 @pytest.fixture()

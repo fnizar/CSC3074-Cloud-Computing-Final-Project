@@ -21,3 +21,6 @@ Thumbs.db
 
 # Local uploads when running without S3
 instance/
+
+# Written by the release build
+VERSION

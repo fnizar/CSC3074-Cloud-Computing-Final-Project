@@ -26,6 +26,7 @@
   {% endif %}
   {% if current_user.is_admin %}
     <footer>
+      <a href="{{ url_for('registrations.attendees', event_id=event.id) }}" role="button">Attendees</a>
       <a href="{{ url_for('events.edit', event_id=event.id) }}" role="button" class="secondary">Edit</a>
       <form method="post" action="{{ url_for('events.delete', event_id=event.id) }}" style="display:inline"
             onsubmit="return confirm('Delete this event and all its registrations?');">

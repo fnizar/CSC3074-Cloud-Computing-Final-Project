@@ -1,9 +1,15 @@
+import csv
+import io
+from datetime import datetime
+
 from flask import abort, flash, redirect, render_template, url_for
 from flask_login import current_user, login_required
 from sqlalchemy import select
 
+from .. import storage
+from ..auth.decorators import admin_required
 from ..extensions import db
-from ..models import Event, Registration
+from ..models import Event, Registration, User
 from . import bp
 from .service import Result, cancel, register
 
@@ -44,3 +50,44 @@ def mine():
         .order_by(Event.starts_at)
     ).all()
     return render_template("registrations/mine.html", rows=rows)
+
+
+def _attendees(event_id):
+    return db.session.execute(
+        select(Registration, User)
+        .join(User, Registration.user_id == User.id)
+        .where(Registration.event_id == event_id)
+        .order_by(Registration.created_at)
+    ).all()
+
+
+@bp.get("/admin/events/<int:event_id>/attendees")
+@admin_required
+def attendees(event_id):
+    event = db.get_or_404(Event, event_id)
+    rows = _attendees(event_id)
+    active = sum(1 for r, _ in rows if r.status != "cancelled")
+    return render_template("registrations/attendees.html", event=event, rows=rows, active=active)
+
+
+def _safe_cell(value):
+    """Stop spreadsheet formula injection: a cell starting with = + - @ is run as a
+    formula by Excel, so prefix it with an apostrophe to keep it as plain text."""
+    text = "" if value is None else str(value)
+    return "'" + text if text[:1] in ("=", "+", "-", "@", "\t", "\r") else text
+
+
+@bp.post("/admin/events/<int:event_id>/export")
+@admin_required
+def export_csv(event_id):
+    event = db.get_or_404(Event, event_id)
+    buffer = io.StringIO()
+    writer = csv.writer(buffer)
+    writer.writerow(["Name", "Email", "Status", "Registered at"])
+    for registration, user in _attendees(event_id):
+        writer.writerow([_safe_cell(user.name), _safe_cell(user.email), registration.status,
+                         registration.created_at.strftime("%Y-%m-%d %H:%M")])
+    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    key = f"exports/{event_id}/{stamp}.csv"
+    storage.save(key, buffer.getvalue().encode("utf-8-sig"), "text/csv")
+    return redirect(storage.url_for_key(key, download_name=f"attendees-event-{event_id}-{stamp}.csv"))

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Attendees – {{ event.title }}{% endblock %}
+{% block content %}
+<h1>Attendees: {{ event.title }}</h1>
+<p><mark>{{ active }} registered of {{ event.capacity }} places</mark> · {{ rows|length }} sign-ups in total (including cancelled)</p>
+<form method="post" action="{{ url_for('registrations.export_csv', event_id=event.id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button type="submit" class="secondary">Export CSV</button>
+</form>
+<figure>
+<table>
+  <thead><tr><th>#</th><th>Name</th><th>Email</th><th>Status</th><th>Registered at</th></tr></thead>
+  <tbody>
+  {% for registration, user in rows %}
+    <tr>
+      <td>{{ loop.index }}</td><td>{{ user.name }}</td><td>{{ user.email }}</td>
+      <td>{{ registration.status.replace('_', ' ') }}</td>
+      <td>{{ registration.created_at.strftime('%d %b %Y, %H:%M') }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5">No one has registered yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</figure>
+<a href="{{ url_for('events.detail', event_id=event.id) }}">← Back to event</a>
+{% endblock %}

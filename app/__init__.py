@@ -33,6 +33,22 @@ def create_app(config_class=Config):
     app.register_blueprint(events_bp)
     app.register_blueprint(registrations_bp)
 
+    from .instance_info import app_version, detect
+
+    if app.config.get("DETECT_INSTANCE", True):
+        app.config["INSTANCE_ID"], app.config["AVAILABILITY_ZONE"] = detect()
+    else:
+        app.config["INSTANCE_ID"], app.config["AVAILABILITY_ZONE"] = "local", "local"
+    app.config["APP_VERSION"] = app_version()
+
+    @app.context_processor
+    def instance_details():
+        return {
+            "instance_id": app.config["INSTANCE_ID"],
+            "availability_zone": app.config["AVAILABILITY_ZONE"],
+            "app_version": app.config["APP_VERSION"],
+        }
+
     @app.context_processor
     def storage_helpers():
         from . import storage
