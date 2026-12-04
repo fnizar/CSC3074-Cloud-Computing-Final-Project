@@ -3,7 +3,7 @@
 Returns 200 only when the database answers, so the load balancer stops sending
 traffic to an instance that has lost its database connection.
 """
-from flask import Blueprint
+from flask import Blueprint, current_app
 from sqlalchemy import text
 
 from .extensions import db
@@ -17,5 +17,6 @@ def health():
         db.session.execute(text("SELECT 1"))
         return {"status": "ok", "database": "reachable"}, 200
     except Exception:
+        current_app.logger.exception("Health check failed: database unreachable")
         db.session.rollback()
         return {"status": "error", "database": "unreachable"}, 503
