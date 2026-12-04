@@ -1,0 +1,26 @@
+"""Application settings.
+
+Every setting comes from environment variables. Locally they are loaded from the
+.env file; on AWS the start-up script loads them from Parameter Store.
+"""
+import os
+
+from dotenv import load_dotenv
+
+load_dotenv()
+
+
+def _database_uri():
+    user = os.environ.get("DB_USER", "")
+    password = os.environ.get("DB_PASSWORD", "")
+    host = os.environ.get("DB_HOST", "127.0.0.1")
+    port = os.environ.get("DB_PORT", "3306")
+    name = os.environ.get("DB_NAME", "cer")
+    return f"mysql+pymysql://{user}:{password}@{host}:{port}/{name}"
+
+
+class Config:
+    SECRET_KEY = os.environ.get("APP_SECRET_KEY", "dev-only-change-me")
+    SQLALCHEMY_DATABASE_URI = os.environ.get("DATABASE_URL") or _database_uri()
+    # Check a pooled connection is still alive before using it (RDS closes idle ones).
+    SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True, "pool_recycle": 280}
