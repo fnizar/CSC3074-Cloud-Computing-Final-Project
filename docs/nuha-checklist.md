@@ -27,7 +27,7 @@ Jaime builds and runs everything inside AWS. Tick a box (`[x]`) only when it wor
 - [x] Register and cancel with the capacity-safe transaction
 - [x] My registrations page
 
-## 3. Remaining features 🔄
+## 3. Remaining features ✅ (core done; optional extra left)
 
 - [x] **Event posters** – upload image (checked to be a real image, max 5 MB), store in S3 `posters/`, show through a 5-minute presigned link
 - [x] **Instance footer** – every page shows the EC2 instance ID, Availability Zone and release version (IMDSv2; shows "local" on my laptop); `/health` also reports them
@@ -36,22 +36,22 @@ Jaime builds and runs everything inside AWS. Tick a box (`[x]`) only when it wor
 - [x] **Ticket queue** – after a registration commits, send a job to SQS (only after commit)
 - [x] **Ticket worker** (`worker/worker.py`) – read SQS, make QR code, save `tickets/<id>.png`, set `ticket_key`, delete message only after success
 - [x] **QR ticket** (signed ticket code) shown on My registrations through a 5-minute presigned link; "resend ticket" button if the job failed
-- [ ] Friendly error pages for 500 errors (403 and 404 done)
-- [ ] Structured request log: one line per request with time, instance ID, method, path, status, duration → `/var/log/cer/app.log`
+- [x] Friendly error pages (403, 404, 413, 500 – no stack traces shown)
+- [x] Structured request log: one line per request with time, instance ID, IP, method, path, status, duration → `/var/log/cer/app.log`
 - [ ] Optional extra (only if everything above is done): QR check-in page **or** waiting list – pick one
 
-## 4. Hand-off to Jaime for AWS ⬜
+## 4. Hand-off to Jaime for AWS 🔄
 
-- [ ] `scripts/build_release.sh` → `build/app-<git short hash>.zip` (app/, worker/, migrations/, deploy/, requirements.txt)
-- [ ] Confirm settings names match Parameter Store: `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `APP_SECRET_KEY`, `S3_BUCKET`, `SQS_QUEUE_URL`, `AWS_REGION`
-- [ ] Gunicorn entry point `app:create_app()` on 127.0.0.1:8000; worker entry `python -m worker.worker`
-- [ ] Commands Jaime runs once: `flask db upgrade`, `flask create-admin`
-- [ ] Tell Jaime: posters upload **through the app** (not browser → S3), so the bucket needs **no CORS rule**; instances need `s3:PutObject`, `s3:GetObject`, `s3:DeleteObject` on `posters/*`
+- [x] `scripts/build_release.py` → `build/app-<git short hash>.zip` (app/, worker/, migrations/, deploy/, requirements.txt, VERSION) – rehearsed: unzip, install, migrate, Gunicorn serving
+- [x] Confirm settings names match Parameter Store: `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `APP_SECRET_KEY`, `S3_BUCKET`, `SQS_QUEUE_URL`, `AWS_REGION`
+- [x] Gunicorn entry point `app:create_app()` on 127.0.0.1:8000; worker entry `python -m worker.worker`; server files in `deploy/`
+- [x] Commands Jaime runs once: `flask db upgrade`, `flask create-admin` (in `docs/handoff-jaime.md`)
+- [ ] Send Jaime `docs/handoff-jaime.md`. It covers: posters upload **through the app** (not browser → S3), so the bucket needs **no CORS rule**; instances need `s3:PutObject`, `s3:GetObject`, `s3:DeleteObject` on `posters/*`
 - [ ] First release deployed by Jaime and checked on the ALB address
 
 ## 5. Tests and evidence 🔄
 
-Automated (pytest): 36 passing so far.
+Automated (pytest): 40 passing so far.
 
 - [x] Auth tests (6)
 - [x] Event tests (7)
@@ -71,7 +71,7 @@ Automated (pytest): 36 passing so far.
 - [ ] Architecture Design: data model and storage parts (draft exists in the Final Architecture doc)
 - [ ] Implementation: application structure and key code
 - [ ] Evaluation: functional, load and concurrency results (T1, T7, load data)
-- [ ] Code Documentation: repo structure, how to run locally, libraries with attribution
+- [ ] Code Documentation: repo structure, how to run locally (README done), libraries with attribution
 - [ ] Challenges and Solutions: 1–2 real problems I hit, with the fix
 - [ ] My Individual Contribution Statement with links to my commits
 - [ ] AI tool disclosure (from `docs/ai-use-log.md`)

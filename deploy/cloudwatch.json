@@ -1,0 +1,4 @@
+{"logs": {"logs_collected": {"files": {"collect_list": [
+  {"file_path": "/var/log/cer/app.log",      "log_group_name": "/cer/web", "log_stream_name": "{instance_id}/app"},
+  {"file_path": "/var/log/nginx/access.log", "log_group_name": "/cer/web", "log_stream_name": "{instance_id}/nginx"}
+]}}}}

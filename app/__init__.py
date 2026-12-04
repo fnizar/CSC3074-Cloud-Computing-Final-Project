@@ -41,6 +41,9 @@ def create_app(config_class=Config):
         app.config["INSTANCE_ID"], app.config["AVAILABILITY_ZONE"] = "local", "local"
     app.config["APP_VERSION"] = app_version()
 
+    from .logging_setup import init_logging
+    init_logging(app)
+
     @app.context_processor
     def instance_details():
         return {
@@ -65,6 +68,10 @@ def create_app(config_class=Config):
     @app.errorhandler(413)
     def too_large(_error):
         return render_template("error.html", code=413, message="That file is too large. Posters must be 5 MB or smaller."), 413
+
+    @app.errorhandler(500)
+    def server_error(_error):
+        return render_template("error.html", code=500, message="Something went wrong on our side. Please try again."), 500
 
     @app.errorhandler(403)
     def forbidden(_error):

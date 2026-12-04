@@ -31,7 +31,7 @@ def detect():
 
 def app_version():
     """Release version written by scripts/build_release.sh, or "dev"."""
-    path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "VERSION")
+    path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "VERSION")
     try:
         with open(path) as f:
             return f.read().strip() or "dev"
