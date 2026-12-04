@@ -68,29 +68,8 @@ are made straight away, so everything works without AWS.
 the environment variable names; the footer showing instance ID, AZ and version (used to
 prove load balancing in the demo); all files stateless (no local disk on EC2).
 
-## Current task: visual polish and a few extra features
+## Current task
 
-Nuha wants the app to look and feel like a real website. Design brief:
-
-- **Colour:** build the palette from a complementary pair on the colour wheel, e.g.
-  deep blue (primary) and amber/orange (accent), with neutral greys. Define it once as
-  CSS variables in `app/static/css/site.css` and use it everywhere. Check text contrast
-  meets WCAG AA.
-- **Layout:** proper header with logo text and navigation, a hero section on the home
-  page, events as a responsive card grid with poster images (placeholder when none),
-  a footer that keeps the instance/AZ/version line. Mobile friendly.
-- **Clear states:** places-left progress bar, "Almost full" / "Full" / "Registered"
-  badges, flash messages styled as dismissible alerts, friendly empty states.
-- **Server-rendered Flask + Jinja only.** Plain CSS (Pico can be replaced or extended);
-  small vanilla JS is fine; no React/Vue/build step. Keep CSRF tokens in every form.
-- Ideas for extra functionality (pick a few that fit; ask Nuha first if a database
-  change is needed, because it needs a migration and must be told to Jaime):
-  - Search and filter events (text, date range, "has places left")
-  - Countdown / "starts in 3 days" labels, past events archive
-  - "Add to calendar" (.ics download) for registered students
-  - Admin dashboard: totals per event, fill-rate bars
-  - QR check-in page for admins (the planned optional extra: scanning a ticket marks
-    the registration `checked_in`; the QR could hold a check-in URL)
-
-After each change: run the app, check pages as admin and as a student, run pytest,
-update the checklist and AI log, commit with a clear message (no AI attribution), push.
+Follow **`docs/claude-code-spec.md`** phase by phase (A design system → B layout →
+C pages → D extra features → E tests → F Locust load test → G docs → H final checks).
+Stop after each phase so Nuha can check it in the browser.
