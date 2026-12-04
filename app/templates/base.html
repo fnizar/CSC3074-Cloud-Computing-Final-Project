@@ -5,42 +5,84 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Campus Events{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
+  <script>document.documentElement.classList.add('js');</script>
   <script src="{{ url_for('static', filename='js/site.js') }}" defer></script>
+  {% block head %}{% endblock %}
 </head>
 <body>
+  {% macro nav_link(endpoint, label) -%}
+    <a href="{{ url_for(endpoint) }}"{% if request.endpoint == endpoint %} aria-current="page"{% endif %}>{{ label }}</a>
+  {%- endmacro %}
+  <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="container site-header__inner">
-      <a class="site-logo" href="{{ url_for('events.list_events') }}">Campus Events</a>
-      <nav class="site-nav" aria-label="Main">
-        {% if current_user.is_authenticated %}
-          {% if current_user.is_admin %}<a href="{{ url_for('events.create') }}">New event</a>{% endif %}
-          <a href="{{ url_for('registrations.mine') }}">My registrations</a>
-          <span>{{ current_user.name }}{% if current_user.is_admin %} <span class="badge badge-registered">admin</span>{% endif %}</span>
-          <form method="post" action="{{ url_for('auth.logout') }}">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <button type="submit" class="btn-outline btn-small">Log out</button>
-          </form>
-        {% else %}
-          <a href="{{ url_for('auth.login') }}">Log in</a>
-          <a href="{{ url_for('auth.signup') }}" class="btn btn-primary btn-small">Sign up</a>
-        {% endif %}
+      <a class="site-logo" href="{{ url_for('events.list_events') }}">
+        <svg class="site-logo__mark" width="28" height="28" viewBox="0 0 28 28" aria-hidden="true" focusable="false">
+          <rect x="1" y="4" width="26" height="23" rx="5" fill="#1E3A8A"/>
+          <rect x="1" y="4" width="26" height="7" rx="3" fill="#2F55C8"/>
+          <rect x="7" y="1" width="3" height="6" rx="1.5" fill="#111827"/>
+          <rect x="18" y="1" width="3" height="6" rx="1.5" fill="#111827"/>
+          <path d="M14 13.5l1.8 3.6 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6z" fill="#F59E0B"/>
+        </svg>
+        <span>Campus Events</span>
+      </a>
+      <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav">
+        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span>Menu</span>
+      </button>
+      <nav class="site-nav" id="site-nav" aria-label="Main">
+        <div class="site-nav__links">
+          {{ nav_link('events.list_events', 'Events') }}
+          {% if current_user.is_authenticated %}
+            {{ nav_link('registrations.mine', 'My registrations') }}
+            {% if current_user.is_admin %}
+              {{ nav_link('events.create', 'New event') }}
+            {% endif %}
+          {% endif %}
+        </div>
+        <div class="site-nav__user">
+          {% if current_user.is_authenticated %}
+            <span class="site-nav__name">{{ current_user.name }}
+              <span class="badge {{ 'badge-almost' if current_user.is_admin else 'badge-registered' }}">{{ 'Admin' if current_user.is_admin else 'Student' }}</span>
+            </span>
+            <form method="post" action="{{ url_for('auth.logout') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn-outline btn-small">Log out</button>
+            </form>
+          {% else %}
+            {{ nav_link('auth.login', 'Log in') }}
+            <a href="{{ url_for('auth.signup') }}" class="btn btn-primary btn-small">Sign up</a>
+          {% endif %}
+        </div>
       </nav>
     </div>
   </header>
-  <main class="site-main container">
+  <main id="main" class="site-main container" tabindex="-1">
     {% with messages = get_flashed_messages(with_categories=true) %}
-      {% for category, message in messages %}
-        <div class="alert alert-{{ category if category in ('success', 'error', 'warning', 'info') else 'info' }}" role="{{ 'alert' if category == 'error' else 'status' }}">
-          <p class="alert__message">{{ message }}</p>
-          <button type="button" class="alert__close" aria-label="Dismiss message">&times;</button>
-        </div>
-      {% endfor %}
+      {% if messages %}
+      <div class="flash-stack">
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category if category in ('success', 'error', 'warning', 'info') else 'info' }}" role="{{ 'alert' if category == 'error' else 'status' }}">
+            <p class="alert__message">{{ message }}</p>
+            <button type="button" class="alert__close" aria-label="Dismiss message">&times;</button>
+          </div>
+        {% endfor %}
+      </div>
+      {% endif %}
     {% endwith %}
     {% block content %}{% endblock %}
   </main>
   <footer class="site-footer">
-    <div class="container">
-    <small>Served by instance <code>{{ instance_id }}</code> in <code>{{ availability_zone }}</code> · version <code>{{ app_version }}</code></small>
+    <div class="container site-footer__inner">
+      <div>
+        <p class="site-footer__about"><strong>Campus Events</strong> – find, register for and check in to campus events. A CSC3074 Cloud Computing project running on AWS.</p>
+        <nav class="site-footer__links" aria-label="Footer">
+          <a href="{{ url_for('events.list_events') }}">Upcoming events</a>
+          {% if current_user.is_authenticated %}<a href="{{ url_for('registrations.mine') }}">My registrations</a>{% endif %}
+          <a href="{{ url_for('health.health') }}">Health check</a>
+        </nav>
+      </div>
+      <small>Served by instance <code>{{ instance_id }}</code> in <code>{{ availability_zone }}</code> · version <code>{{ app_version }}</code></small>
     </div>
   </footer>
 </body>

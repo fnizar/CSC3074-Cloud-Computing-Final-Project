@@ -43,7 +43,7 @@ Jaime builds and runs everything inside AWS. Tick a box (`[x]`) only when it wor
 ## 3b. Polish and extra features (`docs/claude-code-spec.md`) 🔄
 
 - [x] **Phase A – Design system:** `app/static/css/site.css` replaces Pico (no CDN); blue/amber complementary palette with WCAG AA contrast notes; buttons, cards, badges, dismissible alerts, form error state, tables, progress bar, empty state; keyboard focus and reduced-motion support
-- [ ] Phase B – Layout (header, mobile menu, alerts, footer)
+- [x] **Phase B – Layout:** header with logo mark, nav with current-page highlight, role badge and log out; menu button on phones/tablets (`aria-expanded`, Escape closes); coloured dismissible flash alerts; footer with about line and links, instance line unchanged; checked at 375 / 768 / 1280 px
 - [ ] Phase C – Pages
 - [ ] Phase D – Search, time labels + past events, calendar file, admin dashboard, QR check-in
 - [ ] Phase E – Tests for the new features
