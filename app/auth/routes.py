@@ -20,13 +20,13 @@ def _safe_next(target):
     """Only follow ?next= links that stay on this site (blocks open redirects)."""
     if target and not urlsplit(target).netloc and target.startswith("/"):
         return target
-    return url_for("index")
+    return url_for("events.list_events")
 
 
 @bp.route("/signup", methods=["GET", "POST"])
 def signup():
     if current_user.is_authenticated:
-        return redirect(url_for("index"))
+        return redirect(url_for("events.list_events"))
     form = SignupForm()
     if form.validate_on_submit():
         user = User(name=form.name.data.strip(), email=form.email.data.strip().lower())
@@ -41,14 +41,14 @@ def signup():
             return render_template("auth/signup.html", form=form), 400
         login_user(user)
         flash("Welcome! Your account has been created.", "success")
-        return redirect(url_for("index"))
+        return redirect(url_for("events.list_events"))
     return render_template("auth/signup.html", form=form)
 
 
 @bp.route("/login", methods=["GET", "POST"])
 def login():
     if current_user.is_authenticated:
-        return redirect(url_for("index"))
+        return redirect(url_for("events.list_events"))
     form = LoginForm()
     if form.validate_on_submit():
         user = db.session.scalar(select(User).where(User.email == form.email.data.strip().lower()))

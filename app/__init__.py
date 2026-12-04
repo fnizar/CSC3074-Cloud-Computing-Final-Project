@@ -24,13 +24,19 @@ def create_app(config_class=Config):
         return db.session.get(models.User, int(user_id))
 
     from .auth import bp as auth_bp
+    from .events import bp as events_bp
     from .health import bp as health_bp
 
     app.register_blueprint(health_bp)
     app.register_blueprint(auth_bp)
+    app.register_blueprint(events_bp)
 
-    @app.get("/")
-    def index():
-        return render_template("index.html")
+    @app.errorhandler(403)
+    def forbidden(_error):
+        return render_template("error.html", code=403, message="You do not have access to this page."), 403
+
+    @app.errorhandler(404)
+    def not_found(_error):
+        return render_template("error.html", code=404, message="Page not found."), 404
 
     return app

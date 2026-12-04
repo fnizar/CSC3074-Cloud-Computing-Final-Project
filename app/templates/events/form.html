@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "_field.html" import field %}
+{% block content %}
+<article>
+  <h2>{{ heading }}</h2>
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    {{ field(form.title) }}
+    {{ field(form.description) }}
+    {{ field(form.venue) }}
+    {{ field(form.starts_at) }}
+    {{ field(form.capacity) }}
+    {{ form.submit() }}
+  </form>
+</article>
+{% endblock %}

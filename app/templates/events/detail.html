@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ event.title }} – Campus Events{% endblock %}
+{% block content %}
+<article>
+  <h2>{{ event.title }}</h2>
+  <p><strong>When:</strong> {{ event.starts_at.strftime('%A %d %B %Y, %I:%M %p') }}<br>
+     <strong>Where:</strong> {{ event.venue }}<br>
+     <strong>Places left:</strong> {{ event.places_left }} of {{ event.capacity }}</p>
+  {% if event.description %}<p>{{ event.description }}</p>{% endif %}
+  {% if current_user.is_admin %}
+    <footer>
+      <a href="{{ url_for('events.edit', event_id=event.id) }}" role="button" class="secondary">Edit</a>
+      <form method="post" action="{{ url_for('events.delete', event_id=event.id) }}" style="display:inline"
+            onsubmit="return confirm('Delete this event and all its registrations?');">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="contrast">Delete</button>
+      </form>
+    </footer>
+  {% endif %}
+</article>
+<a href="{{ url_for('events.list_events') }}">← All events</a>
+{% endblock %}

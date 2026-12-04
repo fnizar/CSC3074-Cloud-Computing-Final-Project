@@ -1,0 +1,72 @@
+"""Event pages: anyone logged in can browse; only admins can create, edit or delete."""
+from datetime import datetime
+
+from flask import abort, flash, redirect, render_template, url_for
+from flask_login import current_user, login_required
+from sqlalchemy import select
+
+from ..auth.decorators import admin_required
+from ..extensions import db
+from ..models import Event
+from . import bp
+from .forms import EventForm
+
+
+@bp.get("/")
+def list_events():
+    upcoming = db.session.scalars(
+        select(Event).where(Event.starts_at >= datetime.now()).order_by(Event.starts_at)
+    ).all()
+    return render_template("events/list.html", events=upcoming)
+
+
+@bp.get("/events/<int:event_id>")
+@login_required
+def detail(event_id):
+    event = db.get_or_404(Event, event_id)
+    return render_template("events/detail.html", event=event)
+
+
+@bp.route("/admin/events/new", methods=["GET", "POST"])
+@admin_required
+def create():
+    form = EventForm()
+    if form.validate_on_submit():
+        event = Event(created_by=current_user.id)
+        _fill(event, form)
+        db.session.add(event)
+        db.session.commit()
+        flash("Event created.", "success")
+        return redirect(url_for("events.detail", event_id=event.id))
+    return render_template("events/form.html", form=form, heading="Create event")
+
+
+@bp.route("/admin/events/<int:event_id>/edit", methods=["GET", "POST"])
+@admin_required
+def edit(event_id):
+    event = db.get_or_404(Event, event_id)
+    form = EventForm(obj=event, seats_taken=event.seats_taken)
+    if form.validate_on_submit():
+        _fill(event, form)
+        db.session.commit()
+        flash("Event updated.", "success")
+        return redirect(url_for("events.detail", event_id=event.id))
+    return render_template("events/form.html", form=form, heading="Edit event", event=event)
+
+
+@bp.post("/admin/events/<int:event_id>/delete")
+@admin_required
+def delete(event_id):
+    event = db.get_or_404(Event, event_id)
+    db.session.delete(event)
+    db.session.commit()
+    flash(f"Deleted “{event.title}” and its registrations.", "info")
+    return redirect(url_for("events.list_events"))
+
+
+def _fill(event, form):
+    event.title = form.title.data.strip()
+    event.description = (form.description.data or "").strip() or None
+    event.venue = form.venue.data.strip()
+    event.starts_at = form.starts_at.data
+    event.capacity = form.capacity.data

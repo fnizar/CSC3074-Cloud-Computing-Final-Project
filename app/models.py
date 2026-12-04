@@ -55,7 +55,10 @@ class Event(db.Model):
     created_by: Mapped[int] = mapped_column(ForeignKey("users.id"))
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
-    registrations: Mapped[list["Registration"]] = relationship(back_populates="event")
+    # Deleting an event also deletes its registrations.
+    registrations: Mapped[list["Registration"]] = relationship(
+        back_populates="event", cascade="all, delete-orphan"
+    )
 
     @property
     def places_left(self):

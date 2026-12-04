@@ -37,3 +37,12 @@ def signup(client, email="student@example.com", password="password123", name="Te
 
 def login(client, email="student@example.com", password="password123"):
     return client.post("/login", data={"email": email, "password": password})
+
+
+def make_admin(email="admin@example.com", password="adminpass123"):
+    from app.models import User
+    admin = User(name="Admin", email=email, role="admin")
+    admin.set_password(password)
+    db.session.add(admin)
+    db.session.commit()
+    return admin

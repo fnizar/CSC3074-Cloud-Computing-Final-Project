@@ -1,9 +1,0 @@
-{% extends "base.html" %}
-{% block content %}
-<h1>Campus Event Registration</h1>
-{% if current_user.is_authenticated %}
-  <p>Hello, {{ current_user.name }}. Events will appear here soon.</p>
-{% else %}
-  <p>Sign up or log in to register for campus events.</p>
-{% endif %}
-{% endblock %}
