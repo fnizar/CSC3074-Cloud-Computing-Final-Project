@@ -39,3 +39,12 @@ def test_release_zip_has_what_the_servers_need(tmp_path, monkeypatch):
         assert any(n.startswith("migrations/versions/") for n in names)
         assert b"\r\n" not in zf.read("deploy/load_env.sh")
         assert (zf.getinfo("deploy/load_env.sh").external_attr >> 16) & 0o111
+
+
+def test_database_tls_is_used_when_ca_bundle_is_set(monkeypatch):
+    from app import config
+    monkeypatch.setenv("DB_SSL_CA", "/etc/cer/rds-global-bundle.pem")
+    options = config._engine_options()
+    assert options["connect_args"]["ssl"] == {"ca": "/etc/cer/rds-global-bundle.pem", "check_hostname": True}
+    monkeypatch.delenv("DB_SSL_CA")
+    assert "connect_args" not in config._engine_options()

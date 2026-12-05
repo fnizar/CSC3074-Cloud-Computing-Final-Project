@@ -19,10 +19,23 @@ def _database_uri():
     return f"mysql+pymysql://{user}:{password}@{host}:{port}/{name}"
 
 
+def _engine_options():
+    options = {
+        # Check a pooled connection is still alive before using it (RDS closes idle ones).
+        "pool_pre_ping": True,
+        "pool_recycle": 280,
+    }
+    ca_bundle = os.environ.get("DB_SSL_CA")
+    if ca_bundle:
+        # Encrypt the connection to RDS and verify the server's certificate and host name
+        # against the Amazon RDS certificate bundle (downloaded by deploy/load_env.sh).
+        options["connect_args"] = {"ssl": {"ca": ca_bundle, "check_hostname": True}}
+    return options
+
+
 class Config:
     SECRET_KEY = os.environ.get("APP_SECRET_KEY", "dev-only-change-me")
     SQLALCHEMY_DATABASE_URI = os.environ.get("DATABASE_URL") or _database_uri()
-    # Check a pooled connection is still alive before using it (RDS closes idle ones).
     # "safe" (default) or "naive" – naive is only for the concurrency experiment.
     REGISTRATION_MODE = os.environ.get("REGISTRATION_MODE", "safe")
     # S3 bucket for posters, tickets and exports. Empty = save files locally.
@@ -35,4 +48,4 @@ class Config:
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
     REMEMBER_COOKIE_HTTPONLY = True
-    SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True, "pool_recycle": 280}
+    SQLALCHEMY_ENGINE_OPTIONS = _engine_options()

@@ -45,6 +45,7 @@ The user data in the "AWS setup details" tab works as written with this zip.
 | /cer/s3/bucket | S3_BUCKET | yes – without it files are saved on the instance's disk |
 | /cer/sqs/queue_url | SQS_QUEUE_URL | yes – without it tickets are made inside the web request |
 | (written by load_env.sh) | AWS_REGION | yes |
+| (written by load_env.sh) | DB_SSL_CA | automatic – path of the Amazon RDS certificate bundle that `load_env.sh` downloads to `/etc/cer/rds-global-bundle.pem`; turns on TLS with certificate checks for the RDS connection |
 
 `DB_PORT` defaults to 3306. The services also set `LOG_FILE=/var/log/cer/app.log`
 and (web only) `BEHIND_PROXY=1`.
@@ -83,6 +84,26 @@ Successful health checks are not logged, to keep the logs readable.
    so `IMDSv2 required` in the launch template is fine.
 5. **Logs:** one line per request with `instance=<id>`, written to `/var/log/cer/app.log`.
    The `cer` user must own `/var/log/cer` (the user data already does `chown`).
+
+## 6b. TLS to RDS and encrypted EBS (added 5 Dec)
+
+- **TLS to RDS:** on start-up `load_env.sh` downloads Amazon's public RDS certificate bundle
+  from `https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem` (instances reach it
+  through the internet gateway) and sets `DB_SSL_CA`. The app then refuses any database
+  connection that is not encrypted and checks the certificate and host name. If the download
+  fails, a warning is written to the journal and the app connects without TLS, so the site
+  stays up. Nothing to configure on RDS: MySQL 8 on RDS accepts TLS by default.
+  Check on an instance: `grep DB_SSL_CA /etc/cer/app.env`.
+- **Encrypted EBS (please add):** in `cer-web-lt` and `cer-worker-lt`, set the root volume to
+  encrypted, so it does not depend on the account's default setting:
+
+  ```yaml
+  BlockDeviceMappings:
+    - DeviceName: /dev/xvda
+      Ebs: { VolumeType: gp3, VolumeSize: 8, Encrypted: true, DeleteOnTermination: true }
+  ```
+- **IAM policy document:** `ssm:GetParametersByPath` is authorised against the path itself,
+  so list both `arn:aws:ssm:us-east-1:<account>:parameter/cer` and `.../parameter/cer/*`.
 
 ## 7. Quick checks after a deploy
 

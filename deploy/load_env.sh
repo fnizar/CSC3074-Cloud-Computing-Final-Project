@@ -12,4 +12,18 @@ while IFS=$'\t' read -r name value; do
   echo "${key}=${value}"
 done > /etc/cer/app.env
 echo "AWS_REGION=us-east-1" >> /etc/cer/app.env
+
+# TLS to RDS: fetch Amazon's public RDS certificate bundle once, so the app can
+# encrypt its database connection and check it is really talking to RDS.
+CA=/etc/cer/rds-global-bundle.pem
+if [ ! -s "$CA" ]; then
+  curl -fsS --retry 3 -m 20 -o "$CA.tmp" https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem \
+    && grep -q "BEGIN CERTIFICATE" "$CA.tmp" && mv "$CA.tmp" "$CA" || rm -f "$CA.tmp"
+fi
+if [ -s "$CA" ]; then
+  chmod 644 "$CA"
+  echo "DB_SSL_CA=$CA" >> /etc/cer/app.env
+else
+  echo "load_env.sh: WARNING could not download the RDS CA bundle; connecting without TLS" >&2
+fi
 chmod 600 /etc/cer/app.env

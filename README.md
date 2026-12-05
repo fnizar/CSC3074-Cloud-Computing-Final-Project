@@ -267,6 +267,7 @@ tests/               90 automated tests
 - No passwords or keys in this repository – secrets come from SSM Parameter Store (SecureString)
   on AWS and from a git-ignored `.env` locally.
 - Servers use an IAM instance role (temporary credentials), never stored access keys.
+- The connection to RDS is encrypted with TLS and the server certificate is verified.
 - The S3 bucket is private; users only get presigned links that expire after five minutes.
 - Passwords are hashed with scrypt; every form has CSRF protection; QR tickets are signed so
   they cannot be forged; CSV exports neutralise spreadsheet formulas.
