@@ -1,0 +1,55 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "AppObjects",
+      "Effect": "Allow",
+      "Action": ["s3:GetObject", "s3:PutObject"],
+      "Resource": [
+        "arn:aws:s3:::cer-ACCOUNT_ID/posters/*",
+        "arn:aws:s3:::cer-ACCOUNT_ID/tickets/*",
+        "arn:aws:s3:::cer-ACCOUNT_ID/exports/*"
+      ]
+    },
+    {
+      "Sid": "DeletePosters",
+      "Effect": "Allow",
+      "Action": "s3:DeleteObject",
+      "Resource": "arn:aws:s3:::cer-ACCOUNT_ID/posters/*"
+    },
+    {
+      "Sid": "ReadRelease",
+      "Effect": "Allow",
+      "Action": "s3:GetObject",
+      "Resource": "arn:aws:s3:::cer-ACCOUNT_ID/deploy/*"
+    },
+    {
+      "Sid": "TicketQueue",
+      "Effect": "Allow",
+      "Action": ["sqs:SendMessage", "sqs:ReceiveMessage", "sqs:DeleteMessage", "sqs:GetQueueAttributes"],
+      "Resource": "arn:aws:sqs:us-east-1:ACCOUNT_ID:cer-tickets"
+    },
+    {
+      "Sid": "ReadConfig",
+      "Effect": "Allow",
+      "Action": ["ssm:GetParametersByPath", "ssm:GetParameter"],
+      "Resource": [
+        "arn:aws:ssm:us-east-1:ACCOUNT_ID:parameter/cer",
+        "arn:aws:ssm:us-east-1:ACCOUNT_ID:parameter/cer/*"
+      ]
+    },
+    {
+      "Sid": "DecryptSecureStrings",
+      "Effect": "Allow",
+      "Action": "kms:Decrypt",
+      "Resource": "*",
+      "Condition": {"StringEquals": {"kms:ViaService": "ssm.us-east-1.amazonaws.com"}}
+    },
+    {
+      "Sid": "Observability",
+      "Effect": "Allow",
+      "Action": ["logs:CreateLogStream", "logs:PutLogEvents", "logs:DescribeLogStreams", "cloudwatch:PutMetricData"],
+      "Resource": "*"
+    }
+  ]
+}
