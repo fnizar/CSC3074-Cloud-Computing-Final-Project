@@ -85,6 +85,24 @@ upload_release_once() {
   if [ -n "${RELEASE_KEY:-}" ]; then RELEASE_PARAMS=("ReleaseKey=${RELEASE_KEY}"); fi
 }
 
+# A new app or worker stack needs a release. With none given, reuse the one the
+# other tier already runs, so "deploy.sh worker" works after "deploy.sh app".
+release_for_new_stack() {
+  local layer=$1 other
+  [ ${#RELEASE_PARAMS[@]} -gt 0 ] && return
+  aws cloudformation describe-stacks --stack-name "cer-${layer}" >/dev/null 2>&1 && return
+  if [ "$layer" = app ]; then other=cer-worker; else other=cer-app; fi
+  local key
+  key=$(aws_text cloudformation describe-stacks --stack-name "$other"     --query "Stacks[0].Parameters[?ParameterKey=='ReleaseKey'].ParameterValue" 2>/dev/null || true)
+  if [ -n "$key" ] && [ "$key" != "None" ]; then
+    echo "  using the release ${other} runs: ${key}"
+    RELEASE_PARAMS=("ReleaseKey=${key}")
+  else
+    echo "cer-${layer} is new: give RELEASE_ZIP=build/app-<hash>.zip or RELEASE_KEY=deploy/app-<hash>.zip" >&2
+    exit 1
+  fi
+}
+
 for layer in "${LAYERS[@]}"; do
   case "$layer" in
     network|security)
@@ -97,6 +115,7 @@ for layer in "${LAYERS[@]}"; do
     app|worker)
       ensure_db_running
       upload_release_once
+      release_for_new_stack "$layer"
       deploy_stack "$layer" "${RELEASE_PARAMS[@]}" ;;
     monitoring)
       if [ -n "${ALERT_EMAILS:-}" ]; then
