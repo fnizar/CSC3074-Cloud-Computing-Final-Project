@@ -1,0 +1,185 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  cer-monitoring: SNS email alerts, the five CloudWatch alarms and the
+  cer-dashboard. Deploy after cer-app and cer-worker; delete before them.
+  Both people must click the confirmation link SNS emails them.
+
+Parameters:
+  AlertEmails:
+    Type: CommaDelimitedList
+    Description: Exactly two email addresses, comma separated (both team members)
+
+Resources:
+  AlertTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: cer-alerts
+      Subscription:
+        - { Protocol: email, Endpoint: !Select [0, !Ref AlertEmails] }
+        - { Protocol: email, Endpoint: !Select [1, !Ref AlertEmails] }
+
+  WebCpuHighAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: cer-web-cpu-high
+      AlarmDescription: Web tier average CPU above 70% for 5 minutes
+      Namespace: AWS/EC2
+      MetricName: CPUUtilization
+      Dimensions:
+        - { Name: AutoScalingGroupName, Value: !ImportValue cer-WebAsgName }
+      Statistic: Average
+      Period: 60
+      EvaluationPeriods: 5
+      Threshold: 70
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlertTopic]
+      OKActions: [!Ref AlertTopic]
+
+  HealthyHostsLowAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: cer-healthy-hosts-low
+      AlarmDescription: Fewer than 2 healthy web instances behind the load balancer
+      Namespace: AWS/ApplicationELB
+      MetricName: HealthyHostCount
+      Dimensions:
+        - { Name: TargetGroup, Value: !ImportValue cer-WebTargetGroupFullName }
+        - { Name: LoadBalancer, Value: !ImportValue cer-AlbFullName }
+      Statistic: Minimum
+      Period: 60
+      EvaluationPeriods: 2
+      Threshold: 2
+      ComparisonOperator: LessThanThreshold
+      TreatMissingData: breaching
+      AlarmActions: [!Ref AlertTopic]
+      OKActions: [!Ref AlertTopic]
+
+  Alb5xxAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: cer-alb-5xx
+      AlarmDescription: More than 5 HTTP 5xx errors (load balancer or app) in 5 minutes
+      EvaluationPeriods: 1
+      Threshold: 5
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlertTopic]
+      Metrics:
+        - Id: total
+          Expression: FILL(elb, 0) + FILL(target, 0)
+          Label: 5xx errors
+          ReturnData: true
+        - Id: elb
+          ReturnData: false
+          MetricStat:
+            Stat: Sum
+            Period: 300
+            Metric:
+              Namespace: AWS/ApplicationELB
+              MetricName: HTTPCode_ELB_5XX_Count
+              Dimensions:
+                - { Name: LoadBalancer, Value: !ImportValue cer-AlbFullName }
+        - Id: target
+          ReturnData: false
+          MetricStat:
+            Stat: Sum
+            Period: 300
+            Metric:
+              Namespace: AWS/ApplicationELB
+              MetricName: HTTPCode_Target_5XX_Count
+              Dimensions:
+                - { Name: LoadBalancer, Value: !ImportValue cer-AlbFullName }
+
+  RdsFreeStorageAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: cer-rds-free-storage-low
+      AlarmDescription: RDS free storage below 2 GB
+      Namespace: AWS/RDS
+      MetricName: FreeStorageSpace
+      Dimensions:
+        - { Name: DBInstanceIdentifier, Value: !ImportValue cer-DbInstanceId }
+      Statistic: Minimum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 2147483648
+      ComparisonOperator: LessThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlertTopic]
+
+  DlqNotEmptyAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: cer-tickets-dlq-not-empty
+      AlarmDescription: A ticket job failed 3 times and moved to the dead-letter queue
+      Namespace: AWS/SQS
+      MetricName: ApproximateNumberOfMessagesVisible
+      Dimensions:
+        - { Name: QueueName, Value: !ImportValue cer-TicketDlqName }
+      Statistic: Maximum
+      Period: 60
+      EvaluationPeriods: 1
+      Threshold: 0
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlertTopic]
+
+  Dashboard:
+    Type: AWS::CloudWatch::Dashboard
+    Properties:
+      DashboardName: cer-dashboard
+      DashboardBody: !Sub
+        - |
+          {
+            "widgets": [
+              {"type": "metric", "x": 0, "y": 0, "width": 8, "height": 6, "properties": {
+                "title": "Load balancer requests", "region": "${AWS::Region}", "stat": "Sum", "period": 60,
+                "metrics": [["AWS/ApplicationELB", "RequestCount", "LoadBalancer", "${Alb}"]]}},
+              {"type": "metric", "x": 8, "y": 0, "width": 8, "height": 6, "properties": {
+                "title": "Target response time (s)", "region": "${AWS::Region}", "period": 60,
+                "metrics": [["AWS/ApplicationELB", "TargetResponseTime", "LoadBalancer", "${Alb}", {"stat": "Average"}],
+                            ["...", {"stat": "p95"}]]}},
+              {"type": "metric", "x": 16, "y": 0, "width": 8, "height": 6, "properties": {
+                "title": "HTTP 5xx", "region": "${AWS::Region}", "stat": "Sum", "period": 60,
+                "metrics": [["AWS/ApplicationELB", "HTTPCode_Target_5XX_Count", "LoadBalancer", "${Alb}"],
+                            ["AWS/ApplicationELB", "HTTPCode_ELB_5XX_Count", "LoadBalancer", "${Alb}"]]}},
+              {"type": "metric", "x": 0, "y": 6, "width": 8, "height": 6, "properties": {
+                "title": "Healthy web instances", "region": "${AWS::Region}", "stat": "Minimum", "period": 60,
+                "metrics": [["AWS/ApplicationELB", "HealthyHostCount", "TargetGroup", "${TargetGroup}", "LoadBalancer", "${Alb}"],
+                            ["AWS/ApplicationELB", "UnHealthyHostCount", "TargetGroup", "${TargetGroup}", "LoadBalancer", "${Alb}"]]}},
+              {"type": "metric", "x": 8, "y": 6, "width": 8, "height": 6, "properties": {
+                "title": "In-service instances", "region": "${AWS::Region}", "stat": "Average", "period": 60,
+                "metrics": [["AWS/AutoScaling", "GroupInServiceInstances", "AutoScalingGroupName", "${WebAsg}"],
+                            ["AWS/AutoScaling", "GroupInServiceInstances", "AutoScalingGroupName", "${WorkerAsg}"]]}},
+              {"type": "metric", "x": 16, "y": 6, "width": 8, "height": 6, "properties": {
+                "title": "EC2 CPU (%)", "region": "${AWS::Region}", "stat": "Average", "period": 60,
+                "annotations": {"horizontal": [{"label": "Scaling target", "value": 50}, {"label": "Alarm", "value": 70}]},
+                "metrics": [["AWS/EC2", "CPUUtilization", "AutoScalingGroupName", "${WebAsg}"],
+                            ["AWS/EC2", "CPUUtilization", "AutoScalingGroupName", "${WorkerAsg}"]]}},
+              {"type": "metric", "x": 0, "y": 12, "width": 8, "height": 6, "properties": {
+                "title": "RDS CPU (%) and connections", "region": "${AWS::Region}", "stat": "Average", "period": 60,
+                "metrics": [["AWS/RDS", "CPUUtilization", "DBInstanceIdentifier", "${Db}"],
+                            ["AWS/RDS", "DatabaseConnections", "DBInstanceIdentifier", "${Db}", {"yAxis": "right"}]]}},
+              {"type": "metric", "x": 8, "y": 12, "width": 8, "height": 6, "properties": {
+                "title": "RDS free storage (bytes)", "region": "${AWS::Region}", "stat": "Minimum", "period": 300,
+                "metrics": [["AWS/RDS", "FreeStorageSpace", "DBInstanceIdentifier", "${Db}"]]}},
+              {"type": "metric", "x": 16, "y": 12, "width": 8, "height": 6, "properties": {
+                "title": "SQS messages waiting", "region": "${AWS::Region}", "stat": "Maximum", "period": 60,
+                "metrics": [["AWS/SQS", "ApproximateNumberOfMessagesVisible", "QueueName", "${Queue}"],
+                            ["AWS/SQS", "ApproximateNumberOfMessagesVisible", "QueueName", "${Dlq}"]]}}
+            ]
+          }
+        - Alb: !ImportValue cer-AlbFullName
+          TargetGroup: !ImportValue cer-WebTargetGroupFullName
+          WebAsg: !ImportValue cer-WebAsgName
+          WorkerAsg: !ImportValue cer-WorkerAsgName
+          Db: !ImportValue cer-DbInstanceId
+          Queue: !ImportValue cer-TicketQueueName
+          Dlq: !ImportValue cer-TicketDlqName
+
+Outputs:
+  AlertTopicArn:
+    Value: !Ref AlertTopic
+  DashboardUrl:
+    Value: !Sub https://${AWS::Region}.console.aws.amazon.com/cloudwatch/home?region=${AWS::Region}#dashboards:name=cer-dashboard

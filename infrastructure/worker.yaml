@@ -1,0 +1,147 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  cer-worker: the ticket workers. Same image, release and encrypted root volume as
+  the web tier, in cer-worker-sg, running the cer-worker service. Scales on the
+  number of messages waiting in cer-tickets (1 to 3 instances).
+
+Parameters:
+  ReleaseKey:
+    Type: String
+    Description: S3 key of the release zip, for example deploy/app-c50688d.zip
+    AllowedPattern: "deploy/app-.+\\.zip"
+  InstanceType:
+    Type: String
+    Default: t3.micro
+  LatestAmiId:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64
+
+Resources:
+  WorkerLaunchTemplate:
+    Type: AWS::EC2::LaunchTemplate
+    Properties:
+      LaunchTemplateName: cer-worker-lt
+      LaunchTemplateData:
+        ImageId: !Ref LatestAmiId
+        InstanceType: !Ref InstanceType
+        IamInstanceProfile: { Name: LabInstanceProfile }
+        SecurityGroupIds:
+          - !ImportValue cer-WorkerSecurityGroup
+        MetadataOptions:
+          HttpTokens: required
+          HttpEndpoint: enabled
+          HttpPutResponseHopLimit: 1
+        Monitoring: { Enabled: true }
+        BlockDeviceMappings:
+          - DeviceName: /dev/xvda
+            Ebs: { VolumeType: gp3, VolumeSize: 8, Encrypted: true, DeleteOnTermination: true }
+        TagSpecifications:
+          - ResourceType: instance
+            Tags:
+              - { Key: Name, Value: cer-worker }
+              - { Key: Project, Value: CSC3074 }
+              - { Key: Owner, Value: Jaime }
+          - ResourceType: volume
+            Tags:
+              - { Key: Name, Value: cer-worker }
+              - { Key: Project, Value: CSC3074 }
+              - { Key: Owner, Value: Jaime }
+        UserData:
+          Fn::Base64: !Sub
+            - |
+              #!/bin/bash
+              set -euxo pipefail
+              dnf install -y python3.12 python3.12-pip nginx unzip mariadb105 amazon-cloudwatch-agent
+              useradd --system --home /opt/cer cer || true
+              mkdir -p /opt/cer /etc/cer /var/log/cer
+              aws s3 cp s3://${BucketName}/${ReleaseKey} /tmp/app.zip --region ${AWS::Region}
+              unzip -o /tmp/app.zip -d /opt/cer
+              python3.12 -m venv /opt/cer/venv
+              /opt/cer/venv/bin/pip install -r /opt/cer/requirements.txt
+              chown -R cer:cer /opt/cer /var/log/cer
+              chmod +x /opt/cer/deploy/load_env.sh
+              cp /opt/cer/deploy/cer-web.service /opt/cer/deploy/cer-worker.service /etc/systemd/system/
+              cp /opt/cer/deploy/nginx-cer.conf /etc/nginx/conf.d/cer.conf
+              /opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-ctl -a fetch-config -m ec2 -s -c file:/opt/cer/deploy/cloudwatch.json
+              systemctl daemon-reload
+              systemctl enable --now cer-worker
+            - BucketName: !ImportValue cer-BucketName
+
+  WorkerAutoScalingGroup:
+    Type: AWS::AutoScaling::AutoScalingGroup
+    Properties:
+      AutoScalingGroupName: cer-worker-asg
+      VPCZoneIdentifier:
+        - !ImportValue cer-PublicSubnetA
+        - !ImportValue cer-PublicSubnetB
+      LaunchTemplate:
+        LaunchTemplateId: !Ref WorkerLaunchTemplate
+        Version: !GetAtt WorkerLaunchTemplate.LatestVersionNumber
+      MinSize: "1"
+      MaxSize: "3"
+      DesiredCapacity: "1"
+      HealthCheckType: EC2
+      HealthCheckGracePeriod: 300
+      DefaultInstanceWarmup: 300
+      MetricsCollection:
+        - Granularity: 1Minute
+
+  # Step scaling on queue depth: add one worker above 20 waiting messages,
+  # remove one below 5.
+  ScaleOutPolicy:
+    Type: AWS::AutoScaling::ScalingPolicy
+    Properties:
+      AutoScalingGroupName: !Ref WorkerAutoScalingGroup
+      PolicyType: StepScaling
+      AdjustmentType: ChangeInCapacity
+      EstimatedInstanceWarmup: 300
+      StepAdjustments:
+        - { MetricIntervalLowerBound: 0, ScalingAdjustment: 1 }
+
+  ScaleInPolicy:
+    Type: AWS::AutoScaling::ScalingPolicy
+    Properties:
+      AutoScalingGroupName: !Ref WorkerAutoScalingGroup
+      PolicyType: StepScaling
+      AdjustmentType: ChangeInCapacity
+      StepAdjustments:
+        - { MetricIntervalUpperBound: 0, ScalingAdjustment: -1 }
+
+  QueueHighAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: cer-worker-queue-high
+      AlarmDescription: More than 20 tickets waiting - add a worker
+      Namespace: AWS/SQS
+      MetricName: ApproximateNumberOfMessagesVisible
+      Dimensions:
+        - { Name: QueueName, Value: !ImportValue cer-TicketQueueName }
+      Statistic: Maximum
+      Period: 60
+      EvaluationPeriods: 2
+      Threshold: 20
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref ScaleOutPolicy]
+
+  QueueLowAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: cer-worker-queue-low
+      AlarmDescription: Fewer than 5 tickets waiting - remove a worker (never below 1)
+      Namespace: AWS/SQS
+      MetricName: ApproximateNumberOfMessagesVisible
+      Dimensions:
+        - { Name: QueueName, Value: !ImportValue cer-TicketQueueName }
+      Statistic: Maximum
+      Period: 60
+      EvaluationPeriods: 5
+      Threshold: 5
+      ComparisonOperator: LessThanThreshold
+      TreatMissingData: breaching
+      AlarmActions: [!Ref ScaleInPolicy]
+
+Outputs:
+  WorkerAutoScalingGroupName:
+    Value: !Ref WorkerAutoScalingGroup
+    Export: { Name: cer-WorkerAsgName }

@@ -1,0 +1,75 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  cer-security: the four security groups. Only the load balancer is open to the
+  internet, and only on port 80. No group opens port 22 (Session Manager is used
+  instead). All groups allow outbound traffic.
+
+Resources:
+  AlbSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupName: cer-alb-sg
+      GroupDescription: Public web traffic to the load balancer
+      VpcId: !ImportValue cer-VpcId
+      SecurityGroupIngress:
+        - { IpProtocol: tcp, FromPort: 80, ToPort: 80, CidrIp: 0.0.0.0/0, Description: HTTP from anywhere }
+      Tags:
+        - { Key: Name, Value: cer-alb-sg }
+
+  WebSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupName: cer-web-sg
+      GroupDescription: Only the load balancer reaches web instances
+      VpcId: !ImportValue cer-VpcId
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 80
+          ToPort: 80
+          SourceSecurityGroupId: !Ref AlbSecurityGroup
+          Description: HTTP from the load balancer
+      Tags:
+        - { Key: Name, Value: cer-web-sg }
+
+  WorkerSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupName: cer-worker-sg
+      GroupDescription: Workers only make outbound calls to SQS, S3 and RDS
+      VpcId: !ImportValue cer-VpcId
+      Tags:
+        - { Key: Name, Value: cer-worker-sg }
+
+  DbSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupName: cer-db-sg
+      GroupDescription: Only the application tiers reach the database
+      VpcId: !ImportValue cer-VpcId
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 3306
+          ToPort: 3306
+          SourceSecurityGroupId: !Ref WebSecurityGroup
+          Description: MySQL from web instances
+        - IpProtocol: tcp
+          FromPort: 3306
+          ToPort: 3306
+          SourceSecurityGroupId: !Ref WorkerSecurityGroup
+          Description: MySQL from worker instances
+      Tags:
+        - { Key: Name, Value: cer-db-sg }
+
+Outputs:
+  AlbSecurityGroup:
+    Value: !Ref AlbSecurityGroup
+    Export: { Name: cer-AlbSecurityGroup }
+  WebSecurityGroup:
+    Value: !Ref WebSecurityGroup
+    Export: { Name: cer-WebSecurityGroup }
+  WorkerSecurityGroup:
+    Value: !Ref WorkerSecurityGroup
+    Export: { Name: cer-WorkerSecurityGroup }
+  DbSecurityGroup:
+    Value: !Ref DbSecurityGroup
+    Export: { Name: cer-DbSecurityGroup }

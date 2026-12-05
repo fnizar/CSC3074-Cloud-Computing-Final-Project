@@ -1,0 +1,180 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  cer-data: the layer kept between sessions. Private S3 bucket, RDS MySQL in the
+  private subnets, the ticket queue and its dead-letter queue, the plain Parameter
+  Store values the app reads, and the /cer/web log group.
+  Create the two SecureStrings (/cer/db/password and /cer/app/secret_key) before
+  the first deploy: scripts/deploy.sh does it if they are missing.
+
+Resources:
+  # ---------- S3 ----------
+  Bucket:
+    Type: AWS::S3::Bucket
+    # Delete only works once the bucket is empty, so its files are never lost by accident.
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Retain
+    Properties:
+      BucketName: !Sub cer-${AWS::AccountId}
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: { SSEAlgorithm: AES256 }
+      VersioningConfiguration:
+        Status: Enabled
+      LifecycleConfiguration:
+        Rules:
+          - Id: expire-exports
+            Status: Enabled
+            Prefix: exports/
+            ExpirationInDays: 30
+            NoncurrentVersionExpiration: { NoncurrentDays: 30 }
+      # No CORS rule: posters upload through the app, not from the browser.
+      Tags:
+        - { Key: Name, Value: !Sub "cer-${AWS::AccountId}" }
+
+  BucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref Bucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: DenyInsecureTransport
+            Effect: Deny
+            Principal: "*"
+            Action: "s3:*"
+            Resource:
+              - !GetAtt Bucket.Arn
+              - !Sub "${Bucket.Arn}/*"
+            Condition:
+              Bool: { "aws:SecureTransport": "false" }
+
+  # ---------- RDS ----------
+  DbSubnetGroup:
+    Type: AWS::RDS::DBSubnetGroup
+    Properties:
+      DBSubnetGroupName: cer-db-subnets
+      DBSubnetGroupDescription: Private subnets in both Availability Zones
+      SubnetIds:
+        - !ImportValue cer-PrivateSubnetA
+        - !ImportValue cer-PrivateSubnetB
+
+  Database:
+    Type: AWS::RDS::DBInstance
+    DeletionPolicy: Snapshot
+    UpdateReplacePolicy: Snapshot
+    Properties:
+      DBInstanceIdentifier: cer-db
+      Engine: mysql
+      EngineVersion: "8.0"
+      DBInstanceClass: db.t3.micro
+      AllocatedStorage: "20"
+      StorageType: gp3
+      StorageEncrypted: true
+      MultiAZ: false
+      PubliclyAccessible: false
+      DBSubnetGroupName: !Ref DbSubnetGroup
+      VPCSecurityGroups:
+        - !ImportValue cer-DbSecurityGroup
+      DBName: cer
+      MasterUsername: cer_admin
+      MasterUserPassword: "{{resolve:ssm-secure:/cer/db/password}}"
+      BackupRetentionPeriod: 7
+      PreferredBackupWindow: "18:00-19:00"        # 02:00-03:00 Malaysia time
+      PreferredMaintenanceWindow: "sun:19:30-sun:20:30"
+      CopyTagsToSnapshot: true
+      DeletionProtection: false                   # so teardown works
+      AutoMinorVersionUpgrade: true
+      Tags:
+        - { Key: Name, Value: cer-db }
+
+  # ---------- SQS ----------
+  TicketDeadLetterQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: cer-tickets-dlq
+      MessageRetentionPeriod: 1209600             # 14 days
+      SqsManagedSseEnabled: true
+
+  TicketQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: cer-tickets
+      VisibilityTimeout: 60
+      SqsManagedSseEnabled: true
+      RedrivePolicy:
+        deadLetterTargetArn: !GetAtt TicketDeadLetterQueue.Arn
+        maxReceiveCount: 3
+
+  # ---------- Parameter Store (plain values; the two secrets come from the CLI) ----------
+  DbHostParam:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Name: /cer/db/host
+      Type: String
+      Value: !GetAtt Database.Endpoint.Address
+
+  DbNameParam:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Name: /cer/db/name
+      Type: String
+      Value: cer
+
+  DbUserParam:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Name: /cer/db/user
+      Type: String
+      Value: cer_admin
+
+  BucketParam:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Name: /cer/s3/bucket
+      Type: String
+      Value: !Ref Bucket
+
+  QueueUrlParam:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Name: /cer/sqs/queue_url
+      Type: String
+      Value: !Ref TicketQueue
+
+  # ---------- Logs ----------
+  # Kept here rather than in cer-monitoring: the CloudWatch agent writes to it as
+  # soon as the first instance starts, and it should survive the nightly teardown.
+  WebLogGroup:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      LogGroupName: /cer/web
+      RetentionInDays: 14
+
+Outputs:
+  BucketName:
+    Value: !Ref Bucket
+    Export: { Name: cer-BucketName }
+  DbInstanceId:
+    Value: !Ref Database
+    Export: { Name: cer-DbInstanceId }
+  DbEndpoint:
+    Value: !GetAtt Database.Endpoint.Address
+  TicketQueueUrl:
+    Value: !Ref TicketQueue
+    Export: { Name: cer-TicketQueueUrl }
+  TicketQueueName:
+    Value: !GetAtt TicketQueue.QueueName
+    Export: { Name: cer-TicketQueueName }
+  TicketDlqName:
+    Value: !GetAtt TicketDeadLetterQueue.QueueName
+    Export: { Name: cer-TicketDlqName }
