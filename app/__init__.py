@@ -21,6 +21,10 @@ def create_app(config_class=Config):
     app.cli.add_command(seed_load_test)
     app.cli.add_command(clean_load_test)
 
+    from .demo import clean_demo, seed_demo
+    app.cli.add_command(seed_demo)
+    app.cli.add_command(clean_demo)
+
     @login_manager.user_loader
     def load_user(user_id):
         return db.session.get(models.User, int(user_id))

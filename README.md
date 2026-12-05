@@ -92,6 +92,15 @@ show up when you refresh the page.
 | QR check-in | http://127.0.0.1:5000/admin/checkin |
 | Health check | http://127.0.0.1:5000/health |
 
+## Demo data
+
+```powershell
+.venv\Scripts\python -m flask --app app:create_app seed-demo    # 8 events with posters, 60 demo students
+.venv\Scripts\python -m flask --app app:create_app clean-demo   # remove it all again
+```
+
+Demo student login: `demo-1@example.com` / `demo12345`. Real users and events are never touched.
+
 ## Tests
 
 ```powershell

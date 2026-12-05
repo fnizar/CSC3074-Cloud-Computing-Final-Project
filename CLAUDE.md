@@ -37,6 +37,7 @@ docker compose up -d                                        # local MySQL on por
 ```
 
 Local accounts: admin `admin@cer.local` / `cloud2026`; student `amy@1example.com`.
+Demo data: `flask seed-demo` / `flask clean-demo` (demo student `demo-1@example.com` / `demo12345`).
 Without `S3_BUCKET`/`SQS_QUEUE_URL`, files go to `instance/uploads/` and QR tickets
 are made straight away, so everything works without AWS.
 

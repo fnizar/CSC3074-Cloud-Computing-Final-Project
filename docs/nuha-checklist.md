@@ -104,6 +104,8 @@ Automated (pytest): 84 passing so far.
 
 ---
 
+- [x] Demo data: `flask seed-demo` (8 events incl. full, almost full and past, generated posters, 60 demo students) and `flask clean-demo`
+
 ## Notes and decisions
 
 - Without `SQS_QUEUE_URL`, tickets are made straight away inside the web app (laptop only); on AWS the worker makes them.
