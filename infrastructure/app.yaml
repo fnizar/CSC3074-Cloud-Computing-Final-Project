@@ -67,6 +67,7 @@ Resources:
               cp /opt/cer/deploy/cer-web.service /opt/cer/deploy/cer-worker.service /etc/systemd/system/
               cp /opt/cer/deploy/nginx-cer.conf /etc/nginx/conf.d/cer.conf
               /opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-ctl -a fetch-config -m ec2 -s -c file:/opt/cer/deploy/cloudwatch.json
+              /opt/cer/deploy/load_env.sh   # write /etc/cer/app.env before systemd first reads it
               systemctl daemon-reload
               systemctl enable --now nginx cer-web
             - BucketName: !ImportValue cer-BucketName
