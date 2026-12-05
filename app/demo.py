@@ -23,7 +23,6 @@ from .extensions import db
 from .models import Event, Registration, User
 from .tickets import make_ticket
 
-DEMO_MARK = "Demo data: remove with flask clean-demo."
 DEMO_EMAIL = "demo-{n}@example.com"
 DEMO_EMAIL_LIKE = "demo-%@example.com"
 DEMO_PASSWORD = "demo12345"
@@ -76,8 +75,8 @@ def _font(size):
 
 
 def make_poster(title, venue, starts_at, colours):
-    """Draw a simple 600x800 PNG poster: gradient, circles, title, date and venue."""
-    width, height = 600, 800
+    """Draw a simple 1200x675 (16:9) PNG poster: gradient, circles, title, date and venue."""
+    width, height = 1200, 675
     top, bottom = _hex(colours[0]), _hex(colours[1])
     image = Image.new("RGB", (width, height))
     draw = ImageDraw.Draw(image)
@@ -86,19 +85,19 @@ def make_poster(title, venue, starts_at, colours):
         draw.line([(0, y), (width, y)], fill=tuple(int(top[i] + (bottom[i] - top[i]) * t) for i in range(3)))
     overlay = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     shapes = ImageDraw.Draw(overlay)
-    shapes.ellipse((360, -80, 720, 280), fill=(255, 255, 255, 40))
-    shapes.ellipse((-120, 520, 260, 900), fill=(255, 255, 255, 30))
+    shapes.ellipse((820, -160, 1320, 340), fill=(255, 255, 255, 40))
+    shapes.ellipse((900, 380, 1260, 740), fill=(255, 255, 255, 28))
     image = Image.alpha_composite(image.convert("RGBA"), overlay).convert("RGB")
     draw = ImageDraw.Draw(image)
 
-    draw.text((48, 60), "CAMPUS EVENTS", font=_font(22), fill=(255, 255, 255))
-    y = 200
-    for line in textwrap.wrap(title.upper(), width=14):
-        draw.text((48, y), line, font=_font(58), fill=(255, 255, 255))
-        y += 70
-    draw.rectangle((48, y + 20, 160, y + 28), fill=(255, 255, 255))
-    draw.text((48, 620), starts_at.strftime("%a %d %b %Y · %I:%M %p"), font=_font(26), fill=(255, 255, 255))
-    draw.text((48, 662), venue, font=_font(26), fill=(255, 255, 255))
+    lines = textwrap.wrap(title.upper(), width=18)
+    y = 330 - len(lines) * 44
+    for line in lines:
+        draw.text((72, y), line, font=_font(76), fill=(255, 255, 255))
+        y += 88
+    draw.rectangle((72, y + 18, 220, y + 28), fill=(255, 255, 255))
+    draw.text((72, 540), starts_at.strftime("%a %d %b %Y · %I:%M %p"), font=_font(32), fill=(255, 255, 255))
+    draw.text((72, 590), venue, font=_font(32), fill=(255, 255, 255))
     buffer = io.BytesIO()
     image.save(buffer, format="PNG", optimize=True)
     return buffer.getvalue()
@@ -131,11 +130,11 @@ def seed_demo():
     today = datetime.now().date()
     created = 0
     for title, venue, days, hour, capacity, registered, description, colours in DEMO_EVENTS:
-        if db.session.scalar(select(Event).where(Event.title == title, Event.description.like(f"%{DEMO_MARK}"))):
+        if db.session.scalar(select(Event).where(Event.title == title, Event.description == description)):
             continue  # already seeded
         starts_at = datetime.combine(today + timedelta(days=days), time(hour, 0))
         event = Event(title=title, venue=venue, starts_at=starts_at, capacity=capacity,
-                      description=f"{description}\n\n{DEMO_MARK}", created_by=owner.id)
+                      description=description, created_by=owner.id)
         db.session.add(event)
         db.session.flush()
 
@@ -167,7 +166,12 @@ def seed_demo():
 @click.command("clean-demo")
 def clean_demo():
     """Remove every demo event, poster, ticket, registration and demo student."""
-    events = list(db.session.scalars(select(Event).where(Event.description.like(f"%{DEMO_MARK}"))))
+    # Demo events are recognised by their exact title and description pair.
+    events = [e for t, _, _, _, _, _, d, _ in DEMO_EVENTS
+              for e in db.session.scalars(select(Event).where(Event.title == t, Event.description == d))]
+    # Events from the first version of seed-demo carried this note in their description.
+    events += list(db.session.scalars(select(Event).where(
+        Event.description.like("%Demo data: remove with flask clean-demo.%"))))
     user_ids = list(db.session.scalars(select(User.id).where(User.email.like(DEMO_EMAIL_LIKE))))
     keys = [e.poster_key for e in events if e.poster_key]
     for event in events:

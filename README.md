@@ -1,143 +1,281 @@
-# Campus Event Registration on AWS
+<p align="center">
+  <img src="docs/screenshots/banner.png" alt="Campus Events – a campus event registration app running on AWS" width="100%">
+</p>
 
-CSC3074 Cloud Computing – Final Group Project
+<p align="center">
+  <b>Register for campus events in one click – on infrastructure that scales, survives failures and never overbooks.</b><br>
+  <sub>CSC3074 Cloud Computing · Final Group Project</sub>
+</p>
 
-Students browse campus events, register for a place, cancel, and receive a QR ticket.
-Admins create events with posters, set capacity, and export attendee lists.
-The application runs on EC2 instances behind an Application Load Balancer across two
-Availability Zones, scales with Auto Scaling, stores files in S3 and data in RDS MySQL.
+<p align="center">
+  <img alt="Python 3.12" src="https://img.shields.io/badge/Python-3.12-1E3A8A?logo=python&logoColor=white">
+  <img alt="Flask 3" src="https://img.shields.io/badge/Flask-3-1E3A8A?logo=flask&logoColor=white">
+  <img alt="MySQL 8" src="https://img.shields.io/badge/MySQL-8-1E3A8A?logo=mysql&logoColor=white">
+  <img alt="AWS" src="https://img.shields.io/badge/AWS-EC2%20·%20ALB%20·%20RDS%20·%20S3%20·%20SQS-F59E0B?logo=amazonwebservices&logoColor=white">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-90%20passing-15803D">
+</p>
 
-## Features
+<p align="center">
+  <a href="#-features">Features</a> ·
+  <a href="#-how-it-works">How it works</a> ·
+  <a href="#-the-hard-part-never-overbooking">Never overbooking</a> ·
+  <a href="#-run-it-locally">Run it locally</a> ·
+  <a href="#-testing">Testing</a> ·
+  <a href="#-team">Team</a>
+</p>
 
-**Students**
-- Browse upcoming events as cards (poster, date, places-left bar, Full / Almost full badges)
-- Search by title, venue or description; filter by date range and "only events with places left" (the search stays in the URL, so it can be shared)
-- Register and cancel – capacity-safe, so an event can never be overbooked even with many servers
-- My registrations: ticket-style cards with a QR code, status (Registered / Checked in) and **Add to calendar** (`.ics` file)
-- Past events archive; friendly labels such as "Today", "Tomorrow", "Starts in 3 days"
+---
 
-**Admins**
-- Create, edit and delete events with a poster image (preview before upload, stored in S3)
-- Dashboard: upcoming events, total registrations, check-ins and average fill rate, with fill-rate bars per event
-- Attendee list with summary cards and CSV export (to S3, downloaded through a 5-minute presigned link)
-- **QR check-in** at the door: paste or scan the ticket code (camera scanning where the browser supports `BarcodeDetector`); forged, cancelled and repeated tickets are rejected
+## At a glance
 
-**Cloud and operations**
-- Every page footer shows the EC2 instance ID, Availability Zone and release version (proves load balancing)
-- `/health` endpoint for the load balancer; one structured log line per request
-- QR tickets made in the background by a worker reading from SQS
-- Responsive design (phone, tablet, laptop), keyboard accessible, WCAG AA colour contrast, no external CSS or fonts
+| 🌍 **2** | 📈 **2 → 4** | 🎟️ **0** | ✅ **90** |
+|:---:|:---:|:---:|:---:|
+| Availability Zones the web tier runs in | web servers, added automatically under load | overbookings, even with 50 clicks at once | automated tests, no AWS account needed |
+
+When a popular event opens at 9 am, hundreds of students arrive at once. This app is built
+for that moment: the load balancer spreads the rush across servers in two data centres,
+Auto Scaling adds servers when CPU climbs, a server can die mid-rush without losing a single
+registration, and the database guarantees nobody gets a place that does not exist.
+
+## ✨ Features
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h4>🎓 For students</h4>
+      <ul>
+        <li>Browse events as cards with posters, places-left bars and <i>Full</i> / <i>Almost full</i> badges</li>
+        <li>Search by keyword, filter by date or "only events with places left"</li>
+        <li>Register and cancel in one click – capacity-safe across many servers</li>
+        <li>Ticket-style <b>QR codes</b>, plus <b>Add to calendar</b> (<code>.ics</code>)</li>
+        <li>"Tomorrow", "Starts in 3 days" labels and a past-events archive</li>
+      </ul>
+    </td>
+    <td width="50%" valign="top">
+      <h4>🛠️ For admins</h4>
+      <ul>
+        <li>Create and edit events with poster upload (checked to be a real image)</li>
+        <li><b>Dashboard</b>: registrations, check-ins and fill rate per event</li>
+        <li>Attendee lists with <b>CSV export</b> through a 5-minute link</li>
+        <li><b>QR check-in</b> at the door – forged, cancelled and repeat tickets rejected</li>
+      </ul>
+      <h4>☁️ For the cloud</h4>
+      <ul>
+        <li>Every page shows which server and zone answered – load balancing you can see</li>
+        <li><code>/health</code> for the load balancer, one log line per request</li>
+        <li>QR tickets made in the background through a queue</li>
+      </ul>
+    </td>
+  </tr>
+</table>
 
 ### Screenshots
 
-| Home page | Event detail |
-|---|---|
-| ![Home page with event cards](docs/screenshots/home.png) | ![Event detail page](docs/screenshots/event-detail.png) |
-| **Admin dashboard** | **QR check-in** |
-| ![Admin dashboard](docs/screenshots/dashboard.png) | ![Successful check-in](docs/screenshots/checkin.png) |
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/event-detail.png" alt="Event detail page with poster, places-left bar and registration status"></td>
+    <td width="50%"><img src="docs/screenshots/tickets.png" alt="My registrations: ticket cards with QR codes"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>Event page</b> – poster, places left, one-click register and Add to calendar</sub></td>
+    <td align="center"><sub><b>My registrations</b> – every ticket carries a signed QR code</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/dashboard.png" alt="Admin dashboard with fill-rate bars"></td>
+    <td width="50%"><img src="docs/screenshots/checkin.png" alt="QR check-in page showing a successful check-in"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>Admin dashboard</b> – how every upcoming event is filling up</sub></td>
+    <td align="center"><sub><b>Check-in</b> – scan or paste a ticket at the door</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/attendees.png" alt="Attendee list with summary cards and CSV export"></td>
+    <td width="50%"><img src="docs/screenshots/event-form.png" alt="Create event form with poster preview"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>Attendees</b> – summary cards and CSV export</sub></td>
+    <td align="center"><sub><b>New event</b> – the poster previews before upload</sub></td>
+  </tr>
+</table>
 
-## Team
+<p align="center">
+  <img src="docs/screenshots/mobile.png" alt="The app on a phone: home page, menu and tickets" width="85%"><br>
+  <sub>Fully responsive: the same app on a phone</sub>
+</p>
 
-| Member | Role |
-|---|---|
-| Jaime Wong | Cloud Architect & Security Lead – AWS infrastructure, networking, security, scaling, monitoring |
-| Nuha Nizar | Application Developer & Data Lead – Flask app, database design, S3/SQS integration, testing |
+## 🧭 How it works
 
-## Tech stack
+```mermaid
+flowchart LR
+    U["👩‍🎓 Students & admins"] -->|HTTP| ALB["Application<br/>Load Balancer"]
+    subgraph VPC["VPC · us-east-1"]
+        direction LR
+        ALB --> A["EC2 web · AZ a"]
+        ALB --> B["EC2 web · AZ b"]
+        A & B -->|"one SQL transaction"| RDS[("RDS MySQL<br/>private subnet")]
+        A & B -->|"ticket job"| Q[["SQS queue"]]
+        Q --> W["EC2 worker"]
+    end
+    W -->|"QR ticket"| S3[("S3 bucket<br/>private")]
+    A & B -->|"posters, exports"| S3
+    S3 -. "5-minute presigned link" .-> U
+    CW["CloudWatch<br/>metrics · alarms · logs"] -. watches .- VPC
+```
 
-Python 3.12, Flask, MySQL 8, SQLAlchemy, boto3, Gunicorn, Nginx, plain CSS and vanilla
-JavaScript (no front-end framework or build step), Locust for load testing,
-AWS (EC2, ALB, Auto Scaling, RDS, S3, SQS, CloudWatch, Parameter Store, CloudFormation)
+1. A request reaches the **load balancer**, which sends it to a healthy web server in either Availability Zone.
+2. The web server records the registration in **RDS** in a single transaction (see below).
+3. Only after that commits, it drops a **ticket job** on the **SQS** queue and replies straight away.
+4. A **worker** server draws the QR code and saves it in a **private S3 bucket**.
+5. The student sees the ticket through a **presigned link** that expires after five minutes.
 
-## Repository structure
+Web servers keep nothing on their own disk – sessions are signed cookies, files live in S3
+and data lives in RDS – so any server can answer any request, and a server can be replaced
+at any moment. **Auto Scaling** keeps 2 to 4 web servers running at about 50 % CPU, and
+replaces any server that fails its health check.
 
-| Folder | Contents |
-|---|---|
-| app/ | Flask web application |
-| worker/ | QR ticket worker (reads jobs from SQS) |
-| tests/ | Automated tests (pytest) |
-| loadtest/ | Load-test script (Locust) |
-| infrastructure/ | CloudFormation templates |
-| scripts/ | Build, deploy and teardown scripts |
-| deploy/ | Files copied onto EC2 instances (systemd, Nginx, CloudWatch) |
-| docs/ | Architecture diagrams and design decisions |
-| evidence/ | Screenshots and logs for the report (no secrets) |
+## 🔒 The hard part: never overbooking
 
-## Running locally (Windows PowerShell)
+With several servers taking registrations at the same moment, the obvious code –
+*count the registrations, then insert one if there is room* – lets two servers both see
+"1 place left" and both sell it. Our version asks the database to check and take the
+place in **one step**:
 
-Needs Python 3.12 and Docker Desktop.
+```sql
+UPDATE events SET seats_taken = seats_taken + 1
+ WHERE id = :event_id AND seats_taken < capacity;   -- 0 rows changed → "Event full"
+INSERT INTO registrations (event_id, user_id) ...;  -- unique (event_id, user_id) → no duplicates
+COMMIT;                                              -- only now: queue the QR ticket
+```
+
+MySQL locks the event's row during the `UPDATE`, so competing requests queue up and each one
+re-checks the condition. The result, measured with
+[`scripts/concurrency_experiment.py`](scripts/concurrency_experiment.py):
+
+<p align="center">
+  <img src="docs/screenshots/concurrency.png" alt="50 simultaneous registrations for 10 places: safe version accepts exactly 10, naive version accepts 50" width="80%">
+</p>
+
+## 🚀 Run it locally
+
+You need **Python 3.12** and **Docker Desktop**. No AWS account is needed: without
+`S3_BUCKET` and `SQS_QUEUE_URL`, files are saved locally and QR tickets are made straight away.
 
 ```powershell
-Copy-Item .env.example .env                     # local settings (never committed)
-docker compose up -d                            # local MySQL 8 on port 3307
+Copy-Item .env.example .env                                   # local settings (never committed)
+docker compose up -d                                          # MySQL 8 on port 3307
 py -3.12 -m venv .venv
 .venv\Scripts\python -m pip install -r requirements-dev.txt
 .venv\Scripts\python -m flask --app app:create_app db upgrade
 .venv\Scripts\python -m flask --app app:create_app create-admin
-.venv\Scripts\python -m flask --app app:create_app run      # http://127.0.0.1:5000
+.venv\Scripts\python -m flask --app app:create_app seed-demo   # optional: 8 events, 60 students
+.venv\Scripts\python -m flask --app app:create_app run         # → http://127.0.0.1:5000
 ```
 
-Without `S3_BUCKET` and `SQS_QUEUE_URL`, files are saved in `instance/uploads/` and QR
-tickets are made straight away, so the whole app works without AWS.
+<details>
+<summary><b>Demo logins and useful pages</b></summary>
 
-Tip: add `--debug` to the `run` command while working on templates or CSS, so changes
-show up when you refresh the page.
+| Who | Login |
+|---|---|
+| Demo student | `demo-1@example.com` / `demo12345` (after `seed-demo`) |
+| Admin | the account you made with `create-admin` |
 
 | Page | Address |
 |---|---|
-| Events (home, search) | http://127.0.0.1:5000/ |
+| Events, search and filters | http://127.0.0.1:5000/ |
 | Past events | http://127.0.0.1:5000/events/past |
 | My registrations | http://127.0.0.1:5000/my/registrations |
 | Admin dashboard | http://127.0.0.1:5000/admin |
 | QR check-in | http://127.0.0.1:5000/admin/checkin |
 | Health check | http://127.0.0.1:5000/health |
 
-## Demo data
+`flask seed-demo` adds 8 events with generated posters – one full, one almost full, two in the
+past – and 60 demo students. `flask clean-demo` removes it all; real users and events are never touched.
+Add `--debug` to `flask run` while editing templates or CSS.
+</details>
+
+<details>
+<summary><b>Look inside the database</b></summary>
 
 ```powershell
-.venv\Scripts\python -m flask --app app:create_app seed-demo    # 8 events with posters, 60 demo students
-.venv\Scripts\python -m flask --app app:create_app clean-demo   # remove it all again
+docker exec -it cer-mysql mysql -u cer_admin -plocaldevpass cer
 ```
 
-Demo student login: `demo-1@example.com` / `demo12345`. Real users and events are never touched.
+```sql
+SELECT e.title, e.capacity, e.seats_taken,
+       (SELECT COUNT(*) FROM registrations r
+         WHERE r.event_id = e.id AND r.status <> 'cancelled') AS actual
+FROM events e;   -- seats_taken always equals actual
+```
+</details>
 
-## Tests
+## 🧪 Testing
 
 ```powershell
-.venv\Scripts\python -m pytest
+.venv\Scripts\python -m pytest                                          # 90 tests
+.venv\Scripts\python scripts\concurrency_experiment.py --mode safe      # → CORRECT
+.venv\Scripts\python scripts\concurrency_experiment.py --mode naive     # → OVERBOOKED (on purpose)
 ```
 
-S3 and SQS are faked with [moto](https://github.com/getmoto/moto), so tests need no AWS account.
+S3 and SQS are faked with [moto](https://github.com/getmoto/moto), so the whole suite runs
+offline – including posters, presigned links, CSV exports and the ticket worker.
 
-Concurrency experiment (deep dive, test T7):
+**Load testing** uses [Locust](https://locust.io) to simulate students logging in, browsing,
+searching and registering. Logging in uses scrypt password hashing, which is deliberately
+CPU-heavy, so ramping up users pushes the web servers past the 50 % CPU scaling target.
+Step-by-step guide: [`loadtest/README.md`](loadtest/README.md).
 
 ```powershell
-.venv\Scripts\python scripts\concurrency_experiment.py --mode safe
-.venv\Scripts\python scripts\concurrency_experiment.py --mode naive
+.venv\Scripts\python -m flask --app app:create_app seed-load-test --students 200
+.venv\Scripts\python -m locust -f loadtest/locustfile.py --host http://127.0.0.1:5000 --headless --users 20 --spawn-rate 5 --run-time 60s
 ```
 
-## Load testing
+## ☁️ Deploying to AWS
 
-A [Locust](https://locust.io) script simulates many students logging in, browsing,
-searching and registering. Full instructions: [loadtest/README.md](loadtest/README.md).
-
-```powershell
-.venv\Scripts\python -m flask --app app:create_app seed-load-test --students 200 --events 5 --capacity 1000
-.venv\Scripts\python -m locust -f loadtest/locustfile.py --host http://127.0.0.1:5000 --headless --users 20 --spawn-rate 5 --run-time 60s --csv loadtest/results/local
-.venv\Scripts\python -m flask --app app:create_app clean-load-test
+```bash
+python scripts/build_release.py          # → build/app-<git hash>.zip
+aws s3 cp build/app-<git hash>.zip s3://<bucket>/deploy/
 ```
 
-Against AWS, use `--host http://<ALB address>`. Logging in uses scrypt password hashing,
-which is CPU-heavy, so ramping up users pushes the web instances past the 50 % CPU
-scaling target.
+The EC2 launch template downloads the release, loads its settings from SSM Parameter Store
+and starts Gunicorn behind Nginx – no manual steps, so Auto Scaling can launch new servers
+on its own. Everything the AWS side needs is in [`docs/handoff-jaime.md`](docs/handoff-jaime.md).
 
-## Deploying
+## 🗂️ Project structure
 
-`python scripts/build_release.py` builds the release zip. See
-[docs/handoff-jaime.md](docs/handoff-jaime.md) for how it runs on EC2.
+```text
+app/
+├── auth/            sign up, log in, admin-only pages
+├── events/          event list, search, detail, create/edit/delete, posters
+├── registrations/   capacity-safe register & cancel, tickets, attendees, CSV
+├── admin/           dashboard and QR check-in
+├── templates/  static/
+├── storage.py       S3 with presigned links (or local files)
+├── tickets.py       QR tickets through SQS
+└── health.py        /health for the load balancer
+worker/              ticket worker (reads SQS, writes QR codes to S3)
+migrations/          database schema (Alembic)
+deploy/              systemd, Nginx and CloudWatch files for EC2
+scripts/             release build and concurrency experiment
+loadtest/            Locust load test
+tests/               90 automated tests
+```
 
-## Security
+## 🔐 Security
 
-No passwords, keys or credentials are stored in this repository.
-All secrets come from environment variables locally and from AWS Systems Manager
-Parameter Store on AWS.
+- Only the load balancer is reachable from the internet; web servers accept traffic from it
+  alone, and the database sits in private subnets.
+- No passwords or keys in this repository – secrets come from SSM Parameter Store (SecureString)
+  on AWS and from a git-ignored `.env` locally.
+- Servers use an IAM instance role (temporary credentials), never stored access keys.
+- The S3 bucket is private; users only get presigned links that expire after five minutes.
+- Passwords are hashed with scrypt; every form has CSRF protection; QR tickets are signed so
+  they cannot be forged; CSV exports neutralise spreadsheet formulas.
+
+## 👥 Team
+
+| | Role | Owns |
+|---|---|---|
+| **Jaime Wong** | Cloud Architect & Security Lead | AWS infrastructure, networking, security, scaling, monitoring |
+| **Nuha Nizar** | Application Developer & Data Lead | Flask app, database design, S3/SQS integration, testing |
+
+<p align="center"><sub>Built for CSC3074 Cloud Computing.</sub></p>

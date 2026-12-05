@@ -1,14 +1,7 @@
-# Screenshots for the main README
+# Screenshots
 
-Save these four PNG files in this folder (the main README already links to them).
-Take them at laptop width (about 1280 px), with a few events created.
+Images used by the main README. They were taken from the running app with the demo data
+(`flask seed-demo`) at laptop width (1280 px) and phone width (390 px).
 
-| File | What to show |
-|---|---|
-| `home.png` | Home page: hero, search bar and the event card grid |
-| `event-detail.png` | An event's detail page while logged in as a student who is registered |
-| `dashboard.png` | Admin dashboard (`/admin`) with a few events |
-| `checkin.png` | Check-in page (`/admin/checkin`) showing the green "Checked in" result |
-
-Tip (Windows): press **Win + Shift + S**, select the browser window, then paste into
-Paint and save as PNG.
+To refresh them after a design change: run `flask seed-demo`, start the app, and take new
+screenshots of the same pages with the same file names.
