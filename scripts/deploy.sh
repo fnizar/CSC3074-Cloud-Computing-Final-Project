@@ -10,7 +10,7 @@
 #   RELEASE_ZIP=build/app-<hash>.zip  upload this zip to s3://cer-<account>/deploy/ and use it
 #   RELEASE_KEY=deploy/app-<hash>.zip use a zip already in the bucket
 #                                     (neither: app/worker keep the release they already run)
-#   ALERT_EMAILS=a@x.com,b@y.com      needed the first time cer-monitoring is deployed
+#   ALERT_EMAILS=a@x.com[,b@y.com]    one or two alert emails; needed the first time cer-monitoring is deployed
 #
 # Layers: network security data app worker monitoring
 set -euo pipefail
@@ -119,7 +119,8 @@ for layer in "${LAYERS[@]}"; do
       deploy_stack "$layer" "${RELEASE_PARAMS[@]}" ;;
     monitoring)
       if [ -n "${ALERT_EMAILS:-}" ]; then
-        deploy_stack monitoring "AlertEmails=${ALERT_EMAILS}"
+        IFS=, read -r first second _ <<< "$ALERT_EMAILS"
+        deploy_stack monitoring "AlertEmail=${first}" "SecondAlertEmail=${second:-}"
       else
         deploy_stack monitoring
       fi ;;

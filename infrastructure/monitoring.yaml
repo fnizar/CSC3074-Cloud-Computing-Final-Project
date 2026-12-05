@@ -2,21 +2,31 @@ AWSTemplateFormatVersion: "2010-09-09"
 Description: >-
   cer-monitoring: SNS email alerts, the five CloudWatch alarms and the
   cer-dashboard. Deploy after cer-app and cer-worker; delete before them.
-  Both people must click the confirmation link SNS emails them.
+  Each address must click the confirmation link SNS emails it.
 
 Parameters:
-  AlertEmails:
-    Type: CommaDelimitedList
-    Description: Exactly two email addresses, comma separated (both team members)
+  AlertEmail:
+    Type: String
+    Description: Email address that receives the alarms
+    AllowedPattern: ".+@.+"
+  SecondAlertEmail:
+    Type: String
+    Default: ""
+    Description: Optional second email address (leave empty for one)
+
+Conditions:
+  HasSecondEmail: !Not [!Equals [!Ref SecondAlertEmail, ""]]
 
 Resources:
   AlertTopic:
     Type: AWS::SNS::Topic
     Properties:
       TopicName: cer-alerts
-      Subscription:
-        - { Protocol: email, Endpoint: !Select [0, !Ref AlertEmails] }
-        - { Protocol: email, Endpoint: !Select [1, !Ref AlertEmails] }
+      Subscription: !If
+        - HasSecondEmail
+        - - { Protocol: email, Endpoint: !Ref AlertEmail }
+          - { Protocol: email, Endpoint: !Ref SecondAlertEmail }
+        - - { Protocol: email, Endpoint: !Ref AlertEmail }
 
   WebCpuHighAlarm:
     Type: AWS::CloudWatch::Alarm
