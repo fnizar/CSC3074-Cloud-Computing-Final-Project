@@ -60,7 +60,8 @@ Jaime builds and runs everything inside AWS. Tick a box (`[x]`) only when it wor
 - [ ] Check the map on desktop and phone, then put the real building names and positions into `app/static/campus/campus.json` (README "Campus map" TODO)
 - [x] **Phase 3 – Organiser contact and social links:** migration `b2d4f6a8c013` adds nullable organiser name, email, phone and Instagram / Facebook / TikTok / X / LinkedIn / website links; checks in `app/events/links.py` (email format; phone digits, spaces, `+ - ( )`; links `https://` only, social links on their own domain or `www.`, no user/password/port, no `javascript:`/`data:`); "Organiser" card on the event page with hand-drawn SVG icons, `mailto:`/`tel:` links and `rel="noopener noreferrer nofollow"` + new tab; sample organisers on two demo events; 26 new tests
 - [ ] Check the Organiser card on an event (e.g. Build on AWS Hackathon) and try a bad link in the admin form
-- [ ] Phase 4 – Share button and link previews
+- [x] **Phase 4 – Share button and link previews:** Share button on the event page (next to Add to calendar) and on every event card: Web Share API where the browser has it, otherwise a menu with Copy link (with "Copied" message), WhatsApp, Telegram and Email; without JavaScript the plain link is shown (`static/js/share.js`, no third-party scripts). Open Graph + Twitter card tags on the event page (title, first 160 characters of the description, absolute URL from the request, poster). New `/events/<id>/poster` (302 to a fresh presigned S3 link, or the local file; 404 without a poster). Event pages are now public and read-only so previews work; registering, tickets, `.ics` and attendees still need a login. 13 new tests
+- [ ] Share a local event link to myself on WhatsApp Web; the full preview (with poster) only works on a public address, so check again on the AWS load balancer after shipping
 - [ ] Phase 5 – "Interested" (like) button
 - [ ] Phase 6 – Waitlist (only if I say go)
 - [ ] Phase 7 – Open-source readiness
@@ -78,7 +79,7 @@ Jaime builds and runs everything inside AWS. Tick a box (`[x]`) only when it wor
 
 ## 5. Tests and evidence 🔄
 
-Automated (pytest): 138 passing so far.
+Automated (pytest): 151 passing so far.
 
 - [x] Auth tests (6)
 - [x] Event tests (7)

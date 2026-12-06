@@ -1,0 +1,21 @@
+{# Share button. With JavaScript: the phone's own share sheet (Web Share API) or, where that
+   is missing, a small menu (Copy link, WhatsApp, Telegram, Email). Without JavaScript the
+   event link is simply shown. Script: static/js/share.js. No third-party scripts. #}
+{% macro share(url, title, uid, small=False) %}
+  {%- set message = title ~ ' – ' ~ url -%}
+  <div class="share{% if small %} share--small{% endif %}" data-share data-url="{{ url }}" data-title="{{ title }}">
+    <p class="share__fallback">Share this event: <a href="{{ url }}">{{ url }}</a></p>
+    <button type="button" class="btn btn-outline share__button{% if small %} btn-small{% else %} btn-block{% endif %}"
+            aria-expanded="false" aria-controls="share-menu-{{ uid }}" aria-label="Share: {{ title }}">
+      <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="15" cy="4.5" r="2.3"/><circle cx="5" cy="10" r="2.3"/><circle cx="15" cy="15.5" r="2.3"/><path d="M7 8.9l6-3.3M7 11.1l6 3.3"/></svg>
+      Share
+    </button>
+    <ul class="share__menu" id="share-menu-{{ uid }}" hidden>
+      <li><button type="button" class="share__item" data-share-copy>Copy link</button></li>
+      <li><a class="share__item" href="https://wa.me/?text={{ message|urlencode }}" target="_blank" rel="noopener noreferrer">WhatsApp</a></li>
+      <li><a class="share__item" href="https://t.me/share/url?url={{ url|urlencode }}&amp;text={{ title|urlencode }}" target="_blank" rel="noopener noreferrer">Telegram</a></li>
+      <li><a class="share__item" href="mailto:?subject={{ title|urlencode }}&amp;body={{ message|urlencode }}">Email</a></li>
+    </ul>
+    <p class="share__status" role="status" aria-live="polite"></p>
+  </div>
+{% endmacro %}

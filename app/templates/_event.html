@@ -1,4 +1,5 @@
 {# Shared pieces for showing events. Import with: {% from "_event.html" import ... %} #}
+{% from "_share.html" import share %}
 
 {% macro taken_percent(event) -%}
   {{ (((event.capacity - event.places_left) * 100 / event.capacity)|round(0, 'floor')|int) if event.capacity else 100 }}
@@ -71,6 +72,7 @@
     </div>
     <div class="card__footer">
       <a class="btn btn-outline btn-small" href="{{ url_for('events.detail', event_id=event.id) }}" aria-label="View details: {{ event.title }}">View details</a>
+      {{ share(url_for('events.detail', event_id=event.id, _external=True), event.title, 'event-' ~ event.id, small=True) }}
     </div>
   </article>
 {% endmacro %}

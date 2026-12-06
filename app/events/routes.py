@@ -1,7 +1,17 @@
 """Event pages: anyone logged in can browse; only admins can create, edit or delete."""
 from datetime import datetime, time, timedelta
 
-from flask import abort, flash, make_response, redirect, render_template, request, url_for
+from flask import (
+    abort,
+    current_app,
+    flash,
+    make_response,
+    redirect,
+    render_template,
+    request,
+    send_from_directory,
+    url_for,
+)
 from flask_login import current_user, login_required
 from sqlalchemy import or_, select
 
@@ -111,13 +121,48 @@ def _my_statuses():
 
 
 @bp.get("/events/<int:event_id>")
-@login_required
 def detail(event_id):
+    """Event page. Public and read-only, so shared links and their previews work for
+    everyone; registering, tickets, the calendar file and attendee lists still need a login."""
     event = db.get_or_404(Event, event_id)
-    my_status = status_for(event_id, current_user.id)
+    my_status = status_for(event_id, current_user.id) if current_user.is_authenticated else None
     return render_template("events/detail.html", event=event, my_status=my_status,
                            campus=get_campus(), building=get_building(event.building_id),
-                           social_sites=SOCIAL_SITES)
+                           social_sites=SOCIAL_SITES, preview=_preview(event))
+
+
+PREVIEW_TEXT_LENGTH = 160
+
+
+def _preview(event):
+    """Absolute links and text for the share menu and the Open Graph / Twitter card tags.
+    Absolute URLs come from the request (ProxyFix on the servers), so no new setting is needed."""
+    text = " ".join((event.description or "").split())
+    if not text:
+        text = f"{event.starts_at.strftime('%a %d %b %Y, %I:%M %p')} · {event.venue}"
+    if len(text) > PREVIEW_TEXT_LENGTH:
+        text = text[:PREVIEW_TEXT_LENGTH - 1].rstrip() + "…"
+    return {
+        "url": url_for("events.detail", event_id=event.id, _external=True),
+        "title": event.title,
+        "description": text,
+        "image": url_for("events.poster_image", event_id=event.id, _external=True)
+        if event.poster_key else None,
+    }
+
+
+@bp.get("/events/<int:event_id>/poster")
+def poster_image(event_id):
+    """A stable poster link for og:image. On S3 it redirects to a fresh 5-minute presigned
+    link (so the preview never points at an expired one); on a laptop it serves the file."""
+    event = db.get_or_404(Event, event_id)
+    if not event.poster_key:
+        abort(404)
+    if current_app.config.get("S3_BUCKET"):
+        response = redirect(storage.url_for_key(event.poster_key), 302)
+        response.headers["Cache-Control"] = "public, max-age=60"
+        return response
+    return send_from_directory(storage.local_root(), event.poster_key)
 
 
 @bp.get("/events/<int:event_id>/calendar.ics")
