@@ -7,6 +7,7 @@ from sqlalchemy import or_, select
 
 from ..auth.decorators import admin_required
 from .. import storage
+from ..campus import get_building, get_campus
 from ..ical import event_ics
 from ..extensions import db
 from ..models import Event, Registration
@@ -32,6 +33,24 @@ def past_events():
         select(Event).where(Event.starts_at < datetime.now()).order_by(Event.starts_at.desc())
     ).all()
     return render_template("events/past.html", events=past)
+
+
+@bp.get("/map")
+def campus_map():
+    """The whole campus plan. ?building=A lists that building's upcoming events (no JavaScript)."""
+    campus = get_campus()
+    upcoming = db.session.scalars(
+        select(Event).where(Event.starts_at >= datetime.now()).order_by(Event.starts_at)
+    ).all()
+    counts = {}
+    for event in upcoming:
+        if event.building_id:
+            counts[event.building_id] = counts.get(event.building_id, 0) + 1
+
+    building = get_building(request.args.get("building", "").strip())
+    events = [e for e in upcoming if building and e.building_id == building["id"]]
+    return render_template("events/map.html", campus=campus, building=building,
+                           events=events, counts=counts, my_statuses=_my_statuses())
 
 
 def _parse_date(value):
@@ -93,7 +112,8 @@ def _my_statuses():
 def detail(event_id):
     event = db.get_or_404(Event, event_id)
     my_status = status_for(event_id, current_user.id)
-    return render_template("events/detail.html", event=event, my_status=my_status)
+    return render_template("events/detail.html", event=event, my_status=my_status,
+                           campus=get_campus(), building=get_building(event.building_id))
 
 
 @bp.get("/events/<int:event_id>/calendar.ics")
@@ -156,6 +176,9 @@ def _fill(event, form):
     event.title = form.title.data.strip()
     event.description = (form.description.data or "").strip() or None
     event.venue = form.venue.data.strip()
+    event.building_id = form.building_id.data or None
+    event.room = (form.room.data or "").strip() or None
+    event.directions = (form.directions.data or "").strip() or None
     event.starts_at = form.starts_at.data
     event.capacity = form.capacity.data
 

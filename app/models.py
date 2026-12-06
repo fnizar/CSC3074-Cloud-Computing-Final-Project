@@ -52,6 +52,10 @@ class Event(db.Model):
     # Kept in step with registrations by the capacity-safe registration transaction.
     seats_taken: Mapped[int] = mapped_column(default=0, server_default="0")
     poster_key: Mapped[str | None] = mapped_column(String(500))
+    # Where on the campus plan (app/campus.py). All optional; old events have none.
+    building_id: Mapped[str | None] = mapped_column(String(20))
+    room: Mapped[str | None] = mapped_column(String(60))
+    directions: Mapped[str | None] = mapped_column(String(300))
     created_by: Mapped[int] = mapped_column(ForeignKey("users.id"))
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 

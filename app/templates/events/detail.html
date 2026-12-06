@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "_event.html" import poster, status_badge, places_bar with context %}
+{% from "_campus.html" import campus_map %}
 {% block title %}{{ event.title }} – Campus Events{% endblock %}
 {% block content %}
 {% set is_past = event.starts_at < now %}
@@ -16,7 +17,9 @@
     <h1 class="detail__title">{{ event.title }}</h1>
     <dl class="facts">
       <div><dt>When</dt><dd>{{ event.starts_at.strftime('%A %d %B %Y, %I:%M %p') }}</dd></div>
-      <div><dt>Where</dt><dd>{{ event.venue }}</dd></div>
+      <div><dt>Where</dt><dd>{{ event.venue }}{% if event.room %} · Room {{ event.room }}{% endif %}</dd></div>
+      {% if building %}<div><dt>Building</dt><dd><a href="{{ url_for('events.campus_map', building=building.id) }}#building-events">{{ building.id }} – {{ building.name }}</a></dd></div>{% endif %}
+      {% if event.directions %}<div><dt>Getting there</dt><dd>{{ event.directions }}</dd></div>{% endif %}
       <div><dt>Places</dt><dd>{{ event.places_left }} of {{ event.capacity }} left</dd></div>
     </dl>
     {% if not is_past %}{{ places_bar(event) }}{% endif %}
@@ -55,6 +58,19 @@
     {% if event.description %}
       <h2 class="detail__subheading">About this event</h2>
       <div class="detail__description">{{ event.description }}</div>
+    {% endif %}
+
+    {% if building %}
+      <section class="venue-map" aria-labelledby="venue-map-heading">
+        <h2 class="detail__subheading" id="venue-map-heading">Finding the venue</h2>
+        <figure class="card map-card">
+          {{ campus_map(campus, highlight=building, map_id='venue-map') }}
+          <figcaption class="map-card__caption">
+            <span>{{ building.id }} – {{ building.name }}{% if event.room %}, room {{ event.room }}{% endif %}</span>
+            <a href="{{ url_for('events.campus_map', building=building.id) }}#building-events">Open the campus map</a>
+          </figcaption>
+        </figure>
+      </section>
     {% endif %}
 
     {% if current_user.is_admin %}

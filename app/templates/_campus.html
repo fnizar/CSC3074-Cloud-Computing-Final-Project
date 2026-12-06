@@ -1,0 +1,73 @@
+{# Campus plan drawn as inline SVG from app/static/campus/campus.json (no map tiles, no scripts).
+   Usage: {% from "_campus.html" import campus_map, building_list %}
+     campus_map(campus, highlight=building)            – event page: pin on one building, others dimmed
+     campus_map(campus, highlight=building, link=True) – /map page: every building is a link #}
+
+{% macro campus_map(campus, highlight=None, link=False, counts={}, map_id='campus-map') %}
+  {%- set focus_id = highlight.id if highlight else none -%}
+  <svg class="campus-map{% if focus_id %} campus-map--focus{% endif %}" viewBox="{{ campus.view_box }}"
+       {% if not link %}role="img" {% endif %}aria-labelledby="{{ map_id }}-title {{ map_id }}-desc"
+       preserveAspectRatio="xMidYMid meet" focusable="false">
+    <title id="{{ map_id }}-title">{{ campus.name }} – campus map{% if highlight %}, {{ highlight.name }} highlighted{% endif %}</title>
+    <desc id="{{ map_id }}-desc">{{ campus.note }}. Buildings: {% for b in campus.buildings %}{{ b.id }} {{ b.name }}{{ '; ' if not loop.last else '.' }}{% endfor %}{% if link %} Choose a building to see its upcoming events.{% endif %}</desc>
+
+    <rect class="campus-map__ground" x="0" y="0" width="100%" height="100%" rx="18"/>
+    {% for area in campus.areas %}
+      <polygon class="campus-map__area campus-map__area--{{ area.kind }}" points="{{ area.points }}"><title>{{ area.name }}</title></polygon>
+    {% endfor %}
+    {% for path in campus.paths %}
+      <polyline class="campus-map__path" points="{{ path }}"/>
+    {% endfor %}
+
+    {% for b in campus.buildings %}
+      {%- set n = counts.get(b.id, 0) -%}
+      {%- set is_focus = b.id == focus_id -%}
+      {% if link %}
+      <a class="campus-map__building{% if is_focus %} is-focus{% endif %}" href="{{ url_for('events.campus_map', building=b.id) }}#building-events"
+         aria-label="{{ b.id }}, {{ b.name }}: {{ n }} upcoming {{ 'event' if n == 1 else 'events' }}"{% if is_focus %} aria-current="true"{% endif %}>
+      {% else %}
+      <g class="campus-map__building{% if is_focus %} is-focus{% endif %}">
+      {% endif %}
+        <polygon class="campus-map__shape" points="{{ b.points }}"/>
+        <text class="campus-map__id" x="{{ b.label_x }}" y="{{ b.label_y - 4 }}" text-anchor="middle">{{ b.id }}</text>
+        <text class="campus-map__name" x="{{ b.label_x }}" y="{{ b.label_y + 22 }}" text-anchor="middle">{{ b.name }}</text>
+        {% if link and n %}
+          <g class="campus-map__count" transform="translate({{ b.label_x + 34 }} {{ b.label_y - 30 }})" aria-hidden="true">
+            <circle r="15"/><text y="5.5" text-anchor="middle">{{ n }}</text>
+          </g>
+        {% endif %}
+      {% if link %}</a>{% else %}</g>{% endif %}
+    {% endfor %}
+
+    {% for mark in campus.landmarks %}
+      <g class="campus-map__landmark" transform="translate({{ mark.x }} {{ mark.y }})">
+        <circle r="7"/>
+        <text x="12" y="5">{{ mark.name }}</text>
+      </g>
+    {% endfor %}
+
+    {% if highlight %}
+      {# Map pin whose tip sits just above the highlighted building's label. #}
+      <g class="campus-map__pin" transform="translate({{ highlight.label_x }} {{ highlight.label_y - 42 }})" aria-hidden="true">
+        <path d="M0 0C-5-9-17-20-17-33a17 17 0 1 1 34 0C17-20 5-9 0 0z"/>
+        <circle cy="-33" r="6.5"/>
+      </g>
+    {% endif %}
+  </svg>
+{% endmacro %}
+
+{# The same buildings as plain text (for screen readers, small phones and no-SVG readers). #}
+{% macro building_list(campus, current=None, counts={}) %}
+  <ul class="building-list">
+    {% for b in campus.buildings %}
+      {%- set n = counts.get(b.id, 0) -%}
+      <li>
+        <a href="{{ url_for('events.campus_map', building=b.id) }}#building-events"{% if current and current.id == b.id %} aria-current="true"{% endif %}>
+          <span class="building-list__id" aria-hidden="true">{{ b.id }}</span>
+          <span class="building-list__name">{{ b.name }}<span class="visually-hidden"> (building {{ b.id }})</span></span>
+          <span class="building-list__count">{{ n }} upcoming</span>
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+{% endmacro %}

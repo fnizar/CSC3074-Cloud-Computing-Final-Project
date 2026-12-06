@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% from "_campus.html" import campus_map, building_list %}
+{% from "_event.html" import event_card with context %}
+{% block title %}{{ (building.name ~ ' – ') if building }}Campus map – Campus Events{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-header__title">Campus map</h1>
+    <p class="page-header__subtitle">{{ campus.name }} · {{ campus.note }}. Choose a building to see what's on there.</p>
+  </div>
+</div>
+
+<div class="map-layout">
+  <figure class="card map-card">
+    {{ campus_map(campus, highlight=building, link=True, counts=counts) }}
+    <figcaption class="map-card__caption">
+      <span><span class="map-key map-key--count" aria-hidden="true"></span> number of upcoming events</span>
+      <span><span class="map-key map-key--landmark" aria-hidden="true"></span> landmark</span>
+    </figcaption>
+  </figure>
+  <nav class="card map-side" aria-labelledby="buildings-heading">
+    <div class="card__body">
+      <h2 class="map-side__title" id="buildings-heading">Buildings</h2>
+      {{ building_list(campus, current=building, counts=counts) }}
+    </div>
+  </nav>
+</div>
+
+<section id="building-events" class="section" aria-labelledby="building-events-heading" tabindex="-1">
+  {% if building %}
+    <div class="page-header">
+      <div>
+        <h2 class="page-header__title" id="building-events-heading">Upcoming in {{ building.id }} – {{ building.name }}</h2>
+        <p class="page-header__subtitle"><strong>{{ events|length }}</strong> {{ 'event' if events|length == 1 else 'events' }}</p>
+      </div>
+      <div class="page-header__actions">
+        <a class="btn btn-outline btn-small" href="{{ url_for('events.campus_map') }}">Clear</a>
+      </div>
+    </div>
+    {% if events %}
+      <div class="grid">
+        {% for event in events %}{{ event_card(event, my_statuses.get(event.id)) }}{% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <p class="empty-state__title">Nothing on here yet</p>
+        <p class="empty-state__text">No upcoming events are in {{ building.name }}. Try another building or see every event.</p>
+        <a class="btn btn-primary" href="{{ url_for('events.list_events') }}">All upcoming events</a>
+      </div>
+    {% endif %}
+  {% else %}
+    <h2 class="visually-hidden" id="building-events-heading">Building events</h2>
+    {% if request.args.get('building') %}
+      <div class="alert alert-warning" role="status"><p class="alert__message">That building is not on the map. Choose one from the list.</p></div>
+    {% endif %}
+  {% endif %}
+</section>
+{% endblock %}

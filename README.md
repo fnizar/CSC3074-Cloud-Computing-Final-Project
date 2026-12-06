@@ -13,7 +13,7 @@
   <img alt="Flask 3" src="https://img.shields.io/badge/Flask-3-1E3A8A?logo=flask&logoColor=white">
   <img alt="MySQL 8" src="https://img.shields.io/badge/MySQL-8-1E3A8A?logo=mysql&logoColor=white">
   <img alt="AWS" src="https://img.shields.io/badge/AWS-EC2%20·%20ALB%20·%20RDS%20·%20S3%20·%20SQS-F59E0B?logo=amazonwebservices&logoColor=white">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-95%20passing-15803D">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-112%20passing-15803D">
 </p>
 
 <p align="center">
@@ -50,6 +50,7 @@ registration, and the database guarantees nobody gets a place that does not exis
         <li>Register and cancel in one click – capacity-safe across many servers</li>
         <li>Ticket-style <b>QR codes</b>, plus <b>Add to calendar</b> (<code>.ics</code>)</li>
         <li>"Tomorrow", "Starts in 3 days" labels and a past-events archive</li>
+        <li><b>Campus map</b>: each event page pins its building, and <code>/map</code> lists what's on in every building</li>
       </ul>
     </td>
     <td width="50%" valign="top">
@@ -103,6 +104,24 @@ registration, and the database guarantees nobody gets a place that does not exis
   <img src="docs/screenshots/mobile.png" alt="The app on a phone: home page, menu and tickets" width="85%"><br>
   <sub>Fully responsive: the same app on a phone</sub>
 </p>
+
+### 🗺️ Campus map
+
+The map is drawn by the app itself as inline SVG from one file,
+[`app/static/campus/campus.json`](app/static/campus/campus.json): no map service, no API key
+and no scripts. It is an original, simplified sample plan (not the official campus map), with
+8 placeholder buildings, paths and landmarks on a 1000 × 700 grid.
+
+> **TODO(Nuha):** put the real building names and rough positions into
+> `app/static/campus/campus.json`. Each building has an `id` (short, e.g. `"A"`; events store
+> it, so don't change one that is in use), a `name`, a `shape` (corner points `[x, y]`, with
+> `0,0` top-left and `1000,700` bottom-right) and `label_at` (where its letter goes). `paths`
+> are walkways and `landmarks` are dots such as the main entrance. Restart the app after
+> editing. To use a different file without touching this one, set `CAMPUS_CONFIG` to its path.
+
+Admins choose the building from a dropdown on the event form, plus an optional room and a
+one-line "Getting there". Events without a building (all events made before this feature)
+simply show no map.
 
 ## 🧭 How it works
 
@@ -212,7 +231,7 @@ FROM events e;   -- seats_taken always equals actual
 ## 🧪 Testing
 
 ```powershell
-.venv\Scripts\python -m pytest                                          # 95 tests
+.venv\Scripts\python -m pytest                                          # 112 tests
 .venv\Scripts\python scripts\concurrency_experiment.py --mode safe      # → CORRECT
 .venv\Scripts\python scripts\concurrency_experiment.py --mode naive     # → OVERBOOKED (on purpose)
 ```
@@ -275,6 +294,7 @@ app/
 ├── registrations/   capacity-safe register & cancel, tickets, attendees, CSV
 ├── admin/           dashboard and QR check-in
 ├── templates/  static/
+├── campus.py        campus plan loader (static/campus/campus.json)
 ├── storage.py       S3 with presigned links (or local files)
 ├── tickets.py       QR tickets through SQS
 └── health.py        /health for the load balancer
@@ -283,7 +303,7 @@ migrations/          database schema (Alembic)
 deploy/              systemd, Nginx and CloudWatch files for EC2
 scripts/             release build and concurrency experiment
 loadtest/            Locust load test
-tests/               90 automated tests
+tests/               112 automated tests
 ```
 
 ## 🔐 Security
