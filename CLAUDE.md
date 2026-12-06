@@ -71,6 +71,8 @@ prove load balancing in the demo); all files stateless (no local disk on EC2).
 
 ## Current task
 
-Follow **`docs/claude-code-spec.md`** phase by phase (A design system → B layout →
-C pages → D extra features → E tests → F Locust load test → G docs → H final checks).
-Stop after each phase so Nuha can check it in the browser.
+Follow **`docs/claude-code-spec-v2.md`** phase by phase (1 one-command shipping → 2 campus
+map → 3 organiser contact and social links → 4 share and link previews → 5 likes →
+6 waitlist only if Nuha says go → 7 open-source readiness → 8 final checks).
+Stop after each phase so Nuha can check it in the browser. The v1 spec
+(`docs/claude-code-spec.md`) is finished.
