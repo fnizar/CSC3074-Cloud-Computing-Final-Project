@@ -14,6 +14,9 @@ from ..models import Event, Registration
 from ..registrations.service import status_for
 from . import bp
 from .forms import EventForm
+from .links import SOCIAL_SITES
+
+ORGANISER_FIELDS = ("organiser_name", "contact_email", "contact_phone", *SOCIAL_SITES)
 
 
 @bp.get("/")
@@ -113,7 +116,8 @@ def detail(event_id):
     event = db.get_or_404(Event, event_id)
     my_status = status_for(event_id, current_user.id)
     return render_template("events/detail.html", event=event, my_status=my_status,
-                           campus=get_campus(), building=get_building(event.building_id))
+                           campus=get_campus(), building=get_building(event.building_id),
+                           social_sites=SOCIAL_SITES)
 
 
 @bp.get("/events/<int:event_id>/calendar.ics")
@@ -179,6 +183,8 @@ def _fill(event, form):
     event.building_id = form.building_id.data or None
     event.room = (form.room.data or "").strip() or None
     event.directions = (form.directions.data or "").strip() or None
+    for name in ORGANISER_FIELDS:
+        setattr(event, name, (getattr(form, name).data or "").strip() or None)
     event.starts_at = form.starts_at.data
     event.capacity = form.capacity.data
 

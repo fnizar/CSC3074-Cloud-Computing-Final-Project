@@ -44,6 +44,25 @@ DEMO_PLACES = {
     "Computer Lab 1": ("C", "C-1-01", "Computing Centre, Level 1, by the stairs."),
 }
 
+# Sample organiser details for some demo events (made-up clubs; example.com / 555 numbers).
+DEMO_ORGANISERS = {
+    "Build on AWS Hackathon": {
+        "organiser_name": "Cloud Computing Club (sample)",
+        "contact_email": "cloudclub@example.com",
+        "contact_phone": "+60 3-5555 0101",
+        "instagram_url": "https://instagram.com/example",
+        "linkedin_url": "https://linkedin.com/company/example",
+        "website_url": "https://example.com/hackathon",
+    },
+    "Startup Pitch Night": {
+        "organiser_name": "Entrepreneurship Society (sample)",
+        "contact_email": "pitch@example.com",
+        "facebook_url": "https://facebook.com/example",
+        "tiktok_url": "https://tiktok.com/@example",
+        "x_url": "https://x.com/example",
+    },
+}
+
 # (title, venue, days from today, hour, capacity, registered, description, colours)
 DEMO_EVENTS = [
     ("Cloud Careers Talk", "Auditorium A", 2, 14, 120, 58,
@@ -144,15 +163,19 @@ def seed_demo():
         building_id, room, directions = DEMO_PLACES.get(venue, (None, None, None))
         existing = db.session.scalar(
             select(Event).where(Event.title == title, Event.description == description))
+        organiser = DEMO_ORGANISERS.get(title, {})
         if existing:
             if existing.building_id is None and building_id:
                 # Seeded before the campus map existed: put it on the map now.
                 existing.building_id, existing.room, existing.directions = building_id, room, directions
+            if organiser and not existing.organiser_name:
+                for name, value in organiser.items():
+                    setattr(existing, name, value)
             continue  # already seeded
         starts_at = datetime.combine(today + timedelta(days=days), time(hour, 0))
         event = Event(title=title, venue=venue, starts_at=starts_at, capacity=capacity,
                       description=description, created_by=owner.id,
-                      building_id=building_id, room=room, directions=directions)
+                      building_id=building_id, room=room, directions=directions, **organiser)
         db.session.add(event)
         db.session.flush()
 

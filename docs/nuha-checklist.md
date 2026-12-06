@@ -19,7 +19,7 @@ Jaime builds and runs everything inside AWS. Tick a box (`[x]`) only when it wor
 
 - [x] Flask app skeleton (`app:create_app`)
 - [x] `/health` returns 200 when the database answers, 503 when not, and logs why
-- [x] Database tables: users, events, registrations (migration `6418649892e6`); campus map columns on events (migration `a1c3e5b7d901`)
+- [x] Database tables: users, events, registrations (migration `6418649892e6`); campus map columns on events (migration `a1c3e5b7d901`); organiser contact and links (migration `b2d4f6a8c013`)
 - [x] Rules in the database: unique email; one registration per student per event; `seats_taken` never above `capacity`
 - [x] `flask create-admin` command
 - [x] Sign up, log in, log out; hashed passwords; CSRF protection; safe `?next=` redirects
@@ -58,7 +58,8 @@ Jaime builds and runs everything inside AWS. Tick a box (`[x]`) only when it wor
 - [ ] Check the first CI run is green on GitHub and the release artifact downloads
 - [x] **Phase 2 – Campus map and venue:** original sample plan `app/static/campus/campus.json` (8 placeholder buildings, paths, entrance, landmarks) loaded by `app/campus.py` (optional `CAMPUS_CONFIG`); migration `a1c3e5b7d901` adds nullable `events.building_id`, `room`, `directions`; admin form building dropdown (unknown ids rejected) + room + "Getting there"; event page map (inline SVG, building highlighted with a pin, others dimmed); `/map` page with clickable buildings and `?building=A` list (works without JavaScript); plain-text building list; demo events placed on the map; 18 new tests
 - [ ] Check the map on desktop and phone, then put the real building names and positions into `app/static/campus/campus.json` (README "Campus map" TODO)
-- [ ] Phase 3 – Organiser contact and social links
+- [x] **Phase 3 – Organiser contact and social links:** migration `b2d4f6a8c013` adds nullable organiser name, email, phone and Instagram / Facebook / TikTok / X / LinkedIn / website links; checks in `app/events/links.py` (email format; phone digits, spaces, `+ - ( )`; links `https://` only, social links on their own domain or `www.`, no user/password/port, no `javascript:`/`data:`); "Organiser" card on the event page with hand-drawn SVG icons, `mailto:`/`tel:` links and `rel="noopener noreferrer nofollow"` + new tab; sample organisers on two demo events; 26 new tests
+- [ ] Check the Organiser card on an event (e.g. Build on AWS Hackathon) and try a bad link in the admin form
 - [ ] Phase 4 – Share button and link previews
 - [ ] Phase 5 – "Interested" (like) button
 - [ ] Phase 6 – Waitlist (only if I say go)
@@ -77,7 +78,7 @@ Jaime builds and runs everything inside AWS. Tick a box (`[x]`) only when it wor
 
 ## 5. Tests and evidence 🔄
 
-Automated (pytest): 112 passing so far.
+Automated (pytest): 138 passing so far.
 
 - [x] Auth tests (6)
 - [x] Event tests (7)

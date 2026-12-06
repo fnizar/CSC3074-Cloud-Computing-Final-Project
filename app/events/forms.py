@@ -4,13 +4,16 @@ from flask_wtf import FlaskForm
 from flask_wtf.file import FileAllowed, FileField
 from wtforms import (
     DateTimeLocalField,
+    EmailField,
     IntegerField,
     SelectField,
     StringField,
     SubmitField,
     TextAreaField,
 )
-from wtforms.validators import DataRequired, Length, NumberRange, Optional, ValidationError
+from wtforms.validators import DataRequired, Email, Length, NumberRange, Optional, ValidationError
+
+from .links import SOCIAL_SITES, https_link, phone_number
 
 
 class EventForm(FlaskForm):
@@ -27,6 +30,16 @@ class EventForm(FlaskForm):
         "Poster image (JPG, PNG or WebP, up to 5 MB)",
         validators=[FileAllowed(["jpg", "jpeg", "png", "webp"], "Images only: JPG, PNG or WebP.")],
     )
+    # Organiser contact and links (all optional, shown publicly on the event page).
+    organiser_name = StringField("Organiser", validators=[Optional(), Length(max=120)])
+    contact_email = EmailField("Contact email", validators=[Optional(), Email(), Length(max=255)])
+    contact_phone = StringField("Contact phone", validators=[Optional(), Length(max=40), phone_number])
+    instagram_url = StringField("Instagram", validators=[Optional(), Length(max=300), https_link(SOCIAL_SITES["instagram_url"][1])])
+    facebook_url = StringField("Facebook", validators=[Optional(), Length(max=300), https_link(SOCIAL_SITES["facebook_url"][1])])
+    tiktok_url = StringField("TikTok", validators=[Optional(), Length(max=300), https_link(SOCIAL_SITES["tiktok_url"][1])])
+    x_url = StringField("X (Twitter)", validators=[Optional(), Length(max=300), https_link(SOCIAL_SITES["x_url"][1])])
+    linkedin_url = StringField("LinkedIn", validators=[Optional(), Length(max=300), https_link(SOCIAL_SITES["linkedin_url"][1])])
+    website_url = StringField("Website", validators=[Optional(), Length(max=300), https_link()])
     submit = SubmitField("Save event")
 
     def __init__(self, *args, seats_taken=0, **kwargs):

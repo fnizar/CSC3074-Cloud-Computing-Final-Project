@@ -43,6 +43,27 @@
       </div>
     </div>
   </div>
+  <fieldset class="form-section card__body">
+    <legend class="form-section__title">Organiser contact and links</legend>
+    <p class="form-section__hint">All optional and shown on the event page. Links must start with <code>https://</code> and be on the matching site.</p>
+    {{ field(form.organiser_name, hint='Club, society or person running the event.') }}
+    <div class="form-row">
+      {{ field(form.contact_email) }}
+      {{ field(form.contact_phone, hint='e.g. +60 3-1234 5678') }}
+    </div>
+    <div class="form-row">
+      {{ field(form.instagram_url, hint='https://instagram.com/...') }}
+      {{ field(form.facebook_url, hint='https://facebook.com/...') }}
+    </div>
+    <div class="form-row">
+      {{ field(form.tiktok_url, hint='https://tiktok.com/@...') }}
+      {{ field(form.x_url, hint='https://x.com/...') }}
+    </div>
+    <div class="form-row">
+      {{ field(form.linkedin_url, hint='https://linkedin.com/...') }}
+      {{ field(form.website_url, hint='Any https:// address.') }}
+    </div>
+  </fieldset>
   <div class="card__footer">
     {{ form.submit(class_='btn btn-primary') }}
     <a class="btn btn-outline" href="{{ url_for('events.detail', event_id=event.id) if event else url_for('events.list_events') }}">Cancel</a>

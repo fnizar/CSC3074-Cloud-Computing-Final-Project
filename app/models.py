@@ -56,6 +56,16 @@ class Event(db.Model):
     building_id: Mapped[str | None] = mapped_column(String(20))
     room: Mapped[str | None] = mapped_column(String(60))
     directions: Mapped[str | None] = mapped_column(String(300))
+    # Organiser contact and social links (app/events/links.py checks them). All optional.
+    organiser_name: Mapped[str | None] = mapped_column(String(120))
+    contact_email: Mapped[str | None] = mapped_column(String(255))
+    contact_phone: Mapped[str | None] = mapped_column(String(40))
+    instagram_url: Mapped[str | None] = mapped_column(String(300))
+    facebook_url: Mapped[str | None] = mapped_column(String(300))
+    tiktok_url: Mapped[str | None] = mapped_column(String(300))
+    x_url: Mapped[str | None] = mapped_column(String(300))
+    linkedin_url: Mapped[str | None] = mapped_column(String(300))
+    website_url: Mapped[str | None] = mapped_column(String(300))
     created_by: Mapped[int] = mapped_column(ForeignKey("users.id"))
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 

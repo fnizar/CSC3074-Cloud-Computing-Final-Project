@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% from "_event.html" import poster, status_badge, places_bar with context %}
 {% from "_campus.html" import campus_map %}
+{% from "_organiser.html" import organiser_card %}
 {% block title %}{{ event.title }} – Campus Events{% endblock %}
 {% block content %}
 {% set is_past = event.starts_at < now %}
@@ -59,6 +60,8 @@
       <h2 class="detail__subheading">About this event</h2>
       <div class="detail__description">{{ event.description }}</div>
     {% endif %}
+
+    {{ organiser_card(event, social_sites) }}
 
     {% if building %}
       <section class="venue-map" aria-labelledby="venue-map-heading">
