@@ -3,7 +3,43 @@
 Everything the EC2 instances need from the application side, and what changed
 from the plan in the team guide.
 
-## 1. Build and upload a release
+## 0. Shipping a new version (added 6 Dec) – the only thing you need to do
+
+Once the stacks exist, a new version goes live with **one command**:
+
+1. Open the Learner Lab and start it; copy the AWS CLI credentials into `~/.aws/credentials`.
+2. In Git Bash, from the repo root:
+
+   ```bash
+   scripts/ship.sh
+   ```
+
+That's all. The script:
+- checks you are on a clean `main`, then pulls
+- builds the release zip
+- runs `scripts/deploy.sh app worker` (uploads the zip to `deploy/` and updates `ReleaseKey`)
+- starts an **instance refresh** on `cer-web-asg` and `cer-worker-asg` (`MinHealthyPercentage` 50,
+  warm-up 300 s, so half the servers keep serving) and prints progress every 30 s
+- prints `/health` from the load balancer and checks the footer shows the new version.
+
+It takes about 10–15 minutes. Send Nuha the `/health` line and the "Shipped: version …" line
+at the end.
+
+**No database step any more.** Each new web server runs `flask safe-upgrade` before it starts
+(`ExecStartPre` in `deploy/cer-web.service`). It takes a MySQL lock (`GET_LOCK('cer_migrate')`), so
+only one server migrates at a time, then applies any new migrations. If a migration fails, that
+server's web service does not start, its `/health` fails, and the load balancer keeps using the
+old servers, so the site stays up. In that case `ship.sh` stops and reports the refresh failure;
+look at `journalctl -u cer-web` on the new instance (Session Manager) and tell Nuha.
+Migrations are always additive (new tables or new nullable columns), so old and new servers
+can run side by side during the refresh. The worker never migrates.
+
+**Why GitHub can't deploy by itself:** Learner Lab credentials expire every few hours and the
+lab can't create IAM users or GitHub OIDC roles, so GitHub cannot hold working AWS credentials.
+GitHub Actions only tests and builds every push; `ship.sh`, run inside a lab session, is the
+deploy step.
+
+## 1. Build and upload a release (manual way; `ship.sh` does this for you)
 
 ```bash
 python scripts/build_release.py                      # → build/app-<git hash>.zip
@@ -24,7 +60,7 @@ Windows and Linux) instead of `build_release.sh`.
 | `worker/` | Ticket worker (`python -m worker.worker`) |
 | `migrations/` | Database migrations (`flask db upgrade`) |
 | `deploy/load_env.sh` | Parameter Store → `/etc/cer/app.env` (executable, Linux line endings) |
-| `deploy/cer-web.service` | Gunicorn on 127.0.0.1:8000, 3 workers |
+| `deploy/cer-web.service` | Runs `flask safe-upgrade` (database migrations, with a lock), then Gunicorn on 127.0.0.1:8000, 3 workers |
 | `deploy/cer-worker.service` | Ticket worker |
 | `deploy/nginx-cer.conf` | Nginx port 80 → Gunicorn, 6 MB upload limit |
 | `deploy/cloudwatch.json` | Ships `/var/log/cer/app.log` and the Nginx access log to `/cer/web` |
@@ -55,8 +91,11 @@ only for the concurrency experiment on a laptop.
 
 ## 4. One-time commands (from one web instance, via Session Manager)
 
+The database tables are now created and updated automatically when a web server starts
+(`flask safe-upgrade`, see section 0), so `flask db upgrade` is no longer needed. Only the
+first admin account is still made by hand, once:
+
 ```bash
-sudo -u cer bash -c 'set -a; . /etc/cer/app.env; cd /opt/cer; FLASK_APP="app:create_app" venv/bin/flask db upgrade'
 sudo -u cer bash -c 'set -a; . /etc/cer/app.env; cd /opt/cer; FLASK_APP="app:create_app" venv/bin/flask create-admin --name "Cloud Admin" --email <admin email> --password <strong password>'
 ```
 

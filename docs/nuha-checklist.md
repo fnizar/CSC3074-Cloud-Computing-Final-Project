@@ -52,12 +52,25 @@ Jaime builds and runs everything inside AWS. Tick a box (`[x]`) only when it wor
 - [ ] **Screenshots to take myself** → `evidence/nuha/`: concurrency experiment (safe + naive), home page, event detail, check-in success, dashboard, Locust summary; and the 4 README screenshots → `docs/screenshots/`
 - [x] **Phase H – Final verification (2026-12-05):** 84 tests pass; concurrency experiment `--mode safe` → CORRECT (10 of 10, 50 attempts); release zip builds and contains `app/static/`; every page loads as admin and as a student, `/health` 200; `git status` clean, no `.env` / `instance/` / `build/` / keys committed; footer line unchanged; no AI attribution in commits
 
+## 3c. Spec v2 (`docs/claude-code-spec-v2.md`) 🔄
+
+- [x] **Phase 1 – One-command shipping:** `flask safe-upgrade` (MySQL `GET_LOCK('cer_migrate', 120)` → Alembic upgrade → release; SQLite skips the lock) runs as `ExecStartPre` in `cer-web.service` (worker never migrates); `scripts/ship.sh` (clean main → build → `deploy.sh app worker` → instance refresh on both ASGs → `/health` + footer version); GitHub Actions CI (tests, safe-upgrade on MySQL 8, concurrency experiment, release zip artifact); CI badge; "Shipping a new version" in README and hand-off. Checked locally: safe-upgrade on MySQL, two at once, and waits while another holds the lock
+- [ ] Check the first CI run is green on GitHub and the release artifact downloads
+- [ ] Phase 2 – Campus map and venue
+- [ ] Phase 3 – Organiser contact and social links
+- [ ] Phase 4 – Share button and link previews
+- [ ] Phase 5 – "Interested" (like) button
+- [ ] Phase 6 – Waitlist (only if I say go)
+- [ ] Phase 7 – Open-source readiness
+- [ ] Phase 8 – Final checks
+
 ## 4. Hand-off to Jaime for AWS 🔄
 
 - [x] `scripts/build_release.py` → `build/app-<git short hash>.zip` (app/, worker/, migrations/, deploy/, requirements.txt, VERSION) – rehearsed: unzip, install, migrate, Gunicorn serving
 - [x] Confirm settings names match Parameter Store: `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `APP_SECRET_KEY`, `S3_BUCKET`, `SQS_QUEUE_URL`, `AWS_REGION`
 - [x] Gunicorn entry point `app:create_app()` on 127.0.0.1:8000; worker entry `python -m worker.worker`; server files in `deploy/`
-- [x] Commands Jaime runs once: `flask db upgrade`, `flask create-admin` (in `docs/handoff-jaime.md`)
+- [x] Commands Jaime runs once: `flask create-admin` (in `docs/handoff-jaime.md`); `flask db upgrade` is now automatic (`flask safe-upgrade` on every web start)
+- [x] Shipping a new version is one command for Jaime: `scripts/ship.sh` (hand-off section 0)
 - [ ] Send Jaime `docs/handoff-jaime.md`. It covers: posters upload **through the app** (not browser → S3), so the bucket needs **no CORS rule**; instances need `s3:PutObject`, `s3:GetObject`, `s3:DeleteObject` on `posters/*`
 - [ ] First release deployed by Jaime and checked on the ALB address
 

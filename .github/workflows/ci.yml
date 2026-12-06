@@ -1,0 +1,89 @@
+# Continuous integration: every push and pull request to main is tested and built.
+# It does not deploy: Learner Lab credentials expire every few hours and the lab cannot
+# create IAM users or GitHub OIDC roles, so GitHub cannot hold working AWS credentials.
+# scripts/ship.sh, run inside a lab session, is the deploy step.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_DATABASE: cer
+          MYSQL_USER: cer_ci
+          MYSQL_PASSWORD: ci-only-password       # throwaway database that lives for one CI run
+          MYSQL_ROOT_PASSWORD: ci-only-root-password
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 --silent"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: "3306"
+      DB_NAME: cer
+      DB_USER: cer_ci
+      DB_PASSWORD: ci-only-password
+      APP_SECRET_KEY: ci-only-secret-key
+      REGISTRATION_MODE: safe
+
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements-dev.txt
+
+      - name: Run the tests
+        run: python -m pytest -q
+
+      - name: Migrate a real MySQL 8 database with safe-upgrade (twice, as two servers would)
+        run: |
+          python -m flask --app app:create_app safe-upgrade
+          python -m flask --app app:create_app safe-upgrade
+
+      - name: Concurrency experiment on MySQL (must never overbook)
+        run: |
+          python scripts/concurrency_experiment.py --mode safe | tee experiment.txt
+          grep -q "RESULT: CORRECT" experiment.txt
+
+      - name: Build the release zip
+        run: python scripts/build_release.py
+
+      - name: Upload the release zip
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ github.sha }}
+          path: build/app-*.zip
+          if-no-files-found: error
+          retention-days: 30

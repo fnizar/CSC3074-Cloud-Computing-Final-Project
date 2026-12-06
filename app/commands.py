@@ -32,6 +32,49 @@ def create_admin(name, email, password):
     click.echo(f"Admin account ready: {email}")
 
 
+MIGRATION_LOCK = "cer_migrate"
+MIGRATION_LOCK_TIMEOUT = 120  # seconds to wait for another instance to finish migrating
+
+
+@click.command("safe-upgrade")
+def safe_upgrade():
+    """Bring the database schema up to date; safe when many servers start at once.
+
+    Runs on every web server start (ExecStartPre in deploy/cer-web.service). On MySQL
+    it first takes a named lock, so if several new instances start together only one
+    migrates; the others wait, then find nothing left to do. Exits non-zero on any
+    failure, which stops the web service from starting (the old servers keep serving).
+    """
+    from pathlib import Path
+
+    from flask import current_app
+    from flask_migrate import upgrade
+    from sqlalchemy import text
+
+    directory = str(Path(current_app.root_path).parent / "migrations")
+    if db.engine.dialect.name != "mysql":
+        # SQLite (tests, quick local runs) has a single writer anyway: no lock needed.
+        upgrade(directory=directory)
+        click.echo("Database schema is up to date.")
+        return
+
+    # A MySQL named lock belongs to the connection that took it, so keep this
+    # connection open until the upgrade (which uses its own connection) is done.
+    with db.engine.connect() as lock_conn:
+        got = lock_conn.execute(text("SELECT GET_LOCK(:name, :timeout)"),
+                                {"name": MIGRATION_LOCK, "timeout": MIGRATION_LOCK_TIMEOUT}).scalar()
+        if got != 1:
+            raise click.ClickException(
+                f"Could not get the '{MIGRATION_LOCK}' lock within {MIGRATION_LOCK_TIMEOUT} s "
+                "(another server may be stuck migrating).")
+        click.echo(f"Got the '{MIGRATION_LOCK}' lock; upgrading the schema.")
+        try:
+            upgrade(directory=directory)
+        finally:
+            lock_conn.execute(text("SELECT RELEASE_LOCK(:name)"), {"name": MIGRATION_LOCK})
+    click.echo("Database schema is up to date; lock released.")
+
+
 @click.command("seed-load-test")
 @click.option("--students", default=200, show_default=True, help="Number of load-test students.")
 @click.option("--events", default=5, show_default=True, help="Number of future load-test events.")
