@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_event.html" import poster, status_badge, places_bar with context %}
+{% from "_event.html" import poster, status_badge, places_bar, like_button with context %}
 {% from "_campus.html" import campus_map %}
 {% from "_organiser.html" import organiser_card with context %}
 {% from "_share.html" import share %}
@@ -33,6 +33,7 @@
       {{ status_badge(event, my_status, is_past) }}
     </div>
     <h1 class="detail__title">{{ event.title }}</h1>
+    {{ like_button(event, likes) }}
     <dl class="facts">
       <div><dt>When</dt><dd>{{ event.starts_at.strftime('%A %d %B %Y, %I:%M %p') }}</dd></div>
       <div><dt>Where</dt><dd>{{ event.venue }}{% if event.room %} · Room {{ event.room }}{% endif %}</dd></div>

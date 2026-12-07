@@ -6,6 +6,7 @@ from sqlalchemy import case, func, select
 
 from ..auth.decorators import admin_required
 from ..extensions import db
+from ..likes import like_count_subquery
 from ..models import Event, Registration
 from ..registrations.service import CheckIn, check_in
 from ..tickets import read_ticket_code
@@ -40,9 +41,11 @@ def dashboard():
         .group_by(Registration.event_id)
         .subquery()
     )
+    likes = like_count_subquery()
     rows = db.session.execute(
-        select(Event, func.coalesce(checkins.c.checked_in, 0))
+        select(Event, func.coalesce(checkins.c.checked_in, 0), func.coalesce(likes.c.likes, 0))
         .outerjoin(checkins, checkins.c.event_id == Event.id)
+        .outerjoin(likes, likes.c.event_id == Event.id)
         .where(Event.starts_at >= now)
         .order_by(Event.starts_at)
     ).all()

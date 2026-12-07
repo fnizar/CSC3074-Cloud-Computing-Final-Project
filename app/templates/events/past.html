@@ -12,7 +12,7 @@
 {% if events %}
   <div class="grid">
     {% for event in events %}
-      {{ event_card(event, past=True) }}
+      {{ event_card(event, past=True, likes=likes) }}
     {% endfor %}
   </div>
 {% else %}

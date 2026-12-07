@@ -19,7 +19,7 @@ Jaime builds and runs everything inside AWS. Tick a box (`[x]`) only when it wor
 
 - [x] Flask app skeleton (`app:create_app`)
 - [x] `/health` returns 200 when the database answers, 503 when not, and logs why
-- [x] Database tables: users, events, registrations (migration `6418649892e6`); campus map columns on events (migration `a1c3e5b7d901`); organiser contact and links (migration `b2d4f6a8c013`)
+- [x] Database tables: users, events, registrations (migration `6418649892e6`); campus map columns on events (migration `a1c3e5b7d901`); organiser contact and links (migration `b2d4f6a8c013`); event likes table (migration `c3e5a7b9d024`)
 - [x] Rules in the database: unique email; one registration per student per event; `seats_taken` never above `capacity`
 - [x] `flask create-admin` command
 - [x] Sign up, log in, log out; hashed passwords; CSRF protection; safe `?next=` redirects
@@ -62,7 +62,8 @@ Jaime builds and runs everything inside AWS. Tick a box (`[x]`) only when it wor
 - [ ] Check the Organiser card on an event (e.g. Build on AWS Hackathon) and try a bad link in the admin form
 - [x] **Phase 4 – Share button and link previews:** Share button on the event page (next to Add to calendar) and on every event card: Web Share API where the browser has it, otherwise a menu with Copy link (with "Copied" message), WhatsApp, Telegram and Email; without JavaScript the plain link is shown (`static/js/share.js`, no third-party scripts). Open Graph + Twitter card tags on the event page (title, first 160 characters of the description, absolute URL from the request, poster). New `/events/<id>/poster` (302 to a fresh presigned S3 link, or the local file; 404 without a poster). Event pages are now public and read-only so previews work; registering, tickets, `.ics` and attendees still need a login. 13 new tests
 - [ ] Share a local event link to myself on WhatsApp Web; the full preview (with poster) only works on a public address, so check again on the AWS load balancer after shipping
-- [ ] Phase 5 – "Interested" (like) button
+- [x] **Phase 5 – "Interested" (like) button:** migration `c3e5a7b9d024` adds the `event_likes` table (UNIQUE event + student, foreign keys cascade); `POST /events/<id>/like` toggles (login + CSRF required; a racing duplicate INSERT is caught as `IntegrityError` and treated as already liked); JSON for the page script, redirect back for plain form posts (works without JavaScript); heart with count on the event page and cards, logged-out visitors see the count and "Log in to like"; "Most popular" sort on the events list; "Interested" column on the dashboard; demo likes in `seed-demo`; 14 new tests
+- [ ] Check likes in two browsers with two different student accounts (counts go up and down for both)
 - [ ] Phase 6 – Waitlist (only if I say go)
 - [ ] Phase 7 – Open-source readiness
 - [ ] Phase 8 – Final checks
@@ -79,7 +80,7 @@ Jaime builds and runs everything inside AWS. Tick a box (`[x]`) only when it wor
 
 ## 5. Tests and evidence 🔄
 
-Automated (pytest): 152 passing so far.
+Automated (pytest): 166 passing so far.
 
 - [x] Auth tests (6)
 - [x] Event tests (7)

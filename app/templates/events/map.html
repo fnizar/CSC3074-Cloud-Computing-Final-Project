@@ -39,7 +39,7 @@
     </div>
     {% if events %}
       <div class="grid">
-        {% for event in events %}{{ event_card(event, my_statuses.get(event.id)) }}{% endfor %}
+        {% for event in events %}{{ event_card(event, my_statuses.get(event.id), likes=likes) }}{% endfor %}
       </div>
     {% else %}
       <div class="empty-state">

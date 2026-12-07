@@ -1,4 +1,4 @@
-"""Database tables: users, events and registrations."""
+"""Database tables: users, events, registrations and event likes."""
 from datetime import datetime
 
 from flask_login import UserMixin
@@ -73,6 +73,9 @@ class Event(db.Model):
     registrations: Mapped[list["Registration"]] = relationship(
         back_populates="event", cascade="all, delete-orphan"
     )
+    # ... and its likes. The foreign keys also cascade in MySQL, which covers servers
+    # still on the previous release and deleting a user.
+    likes: Mapped[list["EventLike"]] = relationship(cascade="all, delete-orphan")
 
     @property
     def places_left(self):
@@ -99,3 +102,18 @@ class Registration(db.Model):
 
     event: Mapped["Event"] = relationship(back_populates="registrations")
     user: Mapped["User"] = relationship(back_populates="registrations")
+
+
+class EventLike(db.Model):
+    """A student's "Interested" mark on an event (app/likes.py)."""
+
+    __tablename__ = "event_likes"
+    __table_args__ = (
+        # One like per student per event, even if two requests arrive at the same moment.
+        UniqueConstraint("event_id", "user_id", name="uq_event_likes_event_user"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    event_id: Mapped[int] = mapped_column(ForeignKey("events.id", ondelete="CASCADE"))
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())

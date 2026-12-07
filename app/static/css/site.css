@@ -864,6 +864,28 @@ a.campus-map__building:focus-visible .campus-map__shape { stroke: var(--color-ac
   .detail__share-row { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); align-items: start; }
 }
 
+/* ---------- "Interested" (like) button (_event.html like_button, js/like.js) ---------- */
+.like { margin: 0 0 var(--space-4); }
+.like__button {
+  display: inline-flex; align-items: center; gap: var(--space-2); min-height: 40px;
+  padding: var(--space-1) var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-pill);
+  background: var(--color-surface); color: var(--color-text); font: inherit; font-weight: 700;
+  cursor: pointer; text-decoration: none;
+}
+.like__button:hover { border-color: var(--color-danger); color: var(--color-danger-dark); }
+.like__heart path { fill: none; transition: fill .15s; }
+.like__button[aria-pressed="true"] { border-color: var(--color-danger); background: var(--color-danger-bg); color: var(--color-danger-dark); }
+.like__button[aria-pressed="true"] .like__heart path { fill: currentColor; }
+.like__button[aria-busy="true"] { opacity: .7; }
+.like--readonly { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); color: var(--color-muted); font-size: var(--text-small); }
+.like--readonly .like__count { font-weight: 700; color: var(--color-text); }
+.like--overlay { position: absolute; top: var(--space-3); right: var(--space-3); margin: 0; }
+.like--overlay .like__button, a.like--overlay {
+  min-height: 36px; padding: var(--space-1) var(--space-3); box-shadow: var(--shadow);
+  background: rgba(255, 255, 255, 0.95); border-color: transparent;
+}
+@media (prefers-reduced-motion: reduce) { .like__heart path { transition: none; } }
+
 /* ---------- Forms (create / edit event) ---------- */
 .form-layout { display: grid; gap: var(--space-5); }
 @media (min-width: 900px) { .form-layout { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--space-6); } }

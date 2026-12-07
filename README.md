@@ -13,7 +13,7 @@
   <img alt="Flask 3" src="https://img.shields.io/badge/Flask-3-1E3A8A?logo=flask&logoColor=white">
   <img alt="MySQL 8" src="https://img.shields.io/badge/MySQL-8-1E3A8A?logo=mysql&logoColor=white">
   <img alt="AWS" src="https://img.shields.io/badge/AWS-EC2%20·%20ALB%20·%20RDS%20·%20S3%20·%20SQS-F59E0B?logo=amazonwebservices&logoColor=white">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-152%20passing-15803D">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-166%20passing-15803D">
 </p>
 
 <p align="center">
@@ -53,13 +53,14 @@ registration, and the database guarantees nobody gets a place that does not exis
         <li><b>Campus map</b>: each event page pins its building, and <code>/map</code> lists what's on in every building</li>
         <li><b>Organiser card</b> with email, phone and social links (checked: <code>https://</code> on the right site only)</li>
         <li><b>Share</b> button (phone share sheet, or Copy link / WhatsApp / Telegram / Email) and rich <b>link previews</b> with the poster</li>
+        <li>❤️ <b>Interested</b> button with counts, and a <i>Most popular</i> sort</li>
       </ul>
     </td>
     <td width="50%" valign="top">
       <h4>🛠️ For admins</h4>
       <ul>
         <li>Create and edit events with poster upload (checked to be a real image)</li>
-        <li><b>Dashboard</b>: registrations, check-ins and fill rate per event</li>
+        <li><b>Dashboard</b>: registrations, check-ins, likes and fill rate per event</li>
         <li>Attendee lists with <b>CSV export</b> through a 5-minute link</li>
         <li><b>QR check-in</b> at the door – forged, cancelled and repeat tickets rejected</li>
       </ul>
@@ -233,7 +234,7 @@ FROM events e;   -- seats_taken always equals actual
 ## 🧪 Testing
 
 ```powershell
-.venv\Scripts\python -m pytest                                          # 152 tests
+.venv\Scripts\python -m pytest                                          # 166 tests
 .venv\Scripts\python scripts\concurrency_experiment.py --mode safe      # → CORRECT
 .venv\Scripts\python scripts\concurrency_experiment.py --mode naive     # → OVERBOOKED (on purpose)
 ```
@@ -297,6 +298,7 @@ app/
 ├── admin/           dashboard and QR check-in
 ├── templates/  static/
 ├── campus.py        campus plan loader (static/campus/campus.json)
+├── likes.py         "Interested" likes (unique per student and event)
 ├── storage.py       S3 with presigned links (or local files)
 ├── tickets.py       QR tickets through SQS
 └── health.py        /health for the load balancer
@@ -305,7 +307,7 @@ migrations/          database schema (Alembic)
 deploy/              systemd, Nginx and CloudWatch files for EC2
 scripts/             release build and concurrency experiment
 loadtest/            Locust load test
-tests/               152 automated tests
+tests/               166 automated tests
 ```
 
 ## 🔐 Security

@@ -20,7 +20,7 @@ from werkzeug.security import generate_password_hash
 
 from . import storage
 from .extensions import db
-from .models import Event, Registration, User
+from .models import Event, EventLike, Registration, User
 from .tickets import make_ticket
 
 DEMO_EMAIL = "demo-{n}@example.com"
@@ -149,6 +149,12 @@ def _demo_students(count):
     return students
 
 
+def _add_demo_likes(event, students, registered):
+    """Some "Interested" marks (about half the registrations), so "Most popular" has data."""
+    for student in students[:registered // 2]:
+        db.session.add(EventLike(event_id=event.id, user_id=student.id))
+
+
 @click.command("seed-demo")
 def seed_demo():
     """Add realistic demo events, posters, students and registrations."""
@@ -171,6 +177,8 @@ def seed_demo():
             if organiser and not existing.organiser_name:
                 for name, value in organiser.items():
                     setattr(existing, name, value)
+            if not existing.likes:
+                _add_demo_likes(existing, students, registered)
             continue  # already seeded
         starts_at = datetime.combine(today + timedelta(days=days), time(hour, 0))
         event = Event(title=title, venue=venue, starts_at=starts_at, capacity=capacity,
@@ -189,6 +197,7 @@ def seed_demo():
             status = "checked_in" if past and i % 3 != 2 else "registered"
             db.session.add(Registration(event_id=event.id, user_id=student.id, status=status))
         event.seats_taken = registered
+        _add_demo_likes(event, students, registered)
         created += 1
     db.session.commit()
 

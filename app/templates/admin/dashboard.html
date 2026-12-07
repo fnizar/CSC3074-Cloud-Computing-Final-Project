@@ -25,10 +25,10 @@
 <table class="table">
   <caption class="visually-hidden">Upcoming events with how full they are</caption>
   <thead>
-    <tr><th scope="col">Event</th><th scope="col">Date</th><th scope="col" class="table__fill">Fill rate</th><th scope="col">Places left</th><th scope="col">Checked in</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr>
+    <tr><th scope="col">Event</th><th scope="col">Date</th><th scope="col" class="table__fill">Fill rate</th><th scope="col">Places left</th><th scope="col">Checked in</th><th scope="col">Interested</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr>
   </thead>
   <tbody>
-  {% for event, checked_in in rows %}
+  {% for event, checked_in, interested in rows %}
     {% set pct = ((event.seats_taken * 100 / event.capacity)|round(0, 'floor')|int) if event.capacity else 100 %}
     <tr>
       <td><a href="{{ url_for('events.detail', event_id=event.id) }}"><strong>{{ event.title }}</strong></a><br><small class="muted">{{ event.venue }}</small></td>
@@ -44,6 +44,7 @@
       </td>
       <td>{{ event.places_left }} <span class="muted">/ {{ event.capacity }}</span></td>
       <td>{{ checked_in }}</td>
+      <td>{{ interested }}</td>
       <td class="table__actions">
         <a class="btn btn-outline btn-small" href="{{ url_for('registrations.attendees', event_id=event.id) }}">Attendees</a>
         <a class="btn btn-outline btn-small" href="{{ url_for('events.edit', event_id=event.id) }}">Edit</a>

@@ -45,6 +45,13 @@
       <input type="checkbox" name="available" value="1"{% if filters.available %} checked{% endif %}>
       Only events with places left
     </label>
+    <div class="filters__field">
+      <label class="field__label" for="sort">Sort by</label>
+      <select id="sort" name="sort">
+        <option value="date"{% if filters.sort == 'date' %} selected{% endif %}>Soonest first</option>
+        <option value="popular"{% if filters.sort == 'popular' %} selected{% endif %}>Most popular</option>
+      </select>
+    </div>
     <button type="submit" class="btn-primary">Search</button>
   </form>
 
@@ -56,7 +63,7 @@
   {% if events %}
     <div class="grid">
       {% for event in events %}
-        {{ event_card(event, my_statuses.get(event.id)) }}
+        {{ event_card(event, my_statuses.get(event.id), likes=likes) }}
       {% endfor %}
     </div>
   {% elif filtering %}

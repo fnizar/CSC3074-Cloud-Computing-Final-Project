@@ -5,6 +5,7 @@ from flask import (
     abort,
     current_app,
     flash,
+    jsonify,
     make_response,
     redirect,
     render_template,
@@ -13,11 +14,13 @@ from flask import (
     url_for,
 )
 from flask_login import current_user, login_required
-from sqlalchemy import or_, select
+from sqlalchemy import func, or_, select
 
 from ..auth.decorators import admin_required
 from .. import storage
+from ..auth.routes import _safe_next
 from ..campus import get_building, get_campus
+from ..likes import like_count_subquery, likes_for, toggle_like
 from ..ical import event_ics
 from ..extensions import db
 from ..models import Event, Registration
@@ -34,9 +37,17 @@ def list_events():
     filters = _read_filters(request.args)
     query = select(Event).where(Event.starts_at >= datetime.now())
     query = _apply_filters(query, filters)
-    upcoming = db.session.scalars(query.order_by(Event.starts_at)).all()
+    if filters["sort"] == "popular":
+        # Most liked first (events with no likes count as 0), then the soonest.
+        likes = like_count_subquery()
+        query = query.outerjoin(likes, likes.c.event_id == Event.id).order_by(
+            func.coalesce(likes.c.likes, 0).desc(), Event.starts_at)
+    else:
+        query = query.order_by(Event.starts_at)
+    upcoming = db.session.scalars(query).all()
     return render_template("events/list.html", events=upcoming, my_statuses=_my_statuses(),
-                           filters=filters, filtering=_is_filtering(filters))
+                           filters=filters, filtering=_is_filtering(filters),
+                           likes=likes_for(upcoming, current_user))
 
 
 @bp.get("/events/past")
@@ -45,7 +56,7 @@ def past_events():
     past = db.session.scalars(
         select(Event).where(Event.starts_at < datetime.now()).order_by(Event.starts_at.desc())
     ).all()
-    return render_template("events/past.html", events=past)
+    return render_template("events/past.html", events=past, likes=likes_for(past, current_user))
 
 
 @bp.get("/map")
@@ -63,7 +74,8 @@ def campus_map():
     building = get_building(request.args.get("building", "").strip())
     events = [e for e in upcoming if building and e.building_id == building["id"]]
     return render_template("events/map.html", campus=campus, building=building,
-                           events=events, counts=counts, my_statuses=_my_statuses())
+                           events=events, counts=counts, my_statuses=_my_statuses(),
+                           likes=likes_for(events, current_user))
 
 
 def _parse_date(value):
@@ -80,11 +92,13 @@ def _read_filters(args):
         "date_from": _parse_date(args.get("from")),
         "date_to": _parse_date(args.get("to")),
         "available": args.get("available") == "1",
+        "sort": "popular" if args.get("sort") == "popular" else "date",
     }
 
 
 def _is_filtering(filters):
-    return bool(filters["q"] or filters["date_from"] or filters["date_to"] or filters["available"])
+    return bool(filters["q"] or filters["date_from"] or filters["date_to"] or filters["available"]
+                or filters["sort"] != "date")
 
 
 def _apply_filters(query, filters):
@@ -128,7 +142,24 @@ def detail(event_id):
     my_status = status_for(event_id, current_user.id) if current_user.is_authenticated else None
     return render_template("events/detail.html", event=event, my_status=my_status,
                            campus=get_campus(), building=get_building(event.building_id),
-                           social_sites=SOCIAL_SITES, preview=_preview(event))
+                           social_sites=SOCIAL_SITES, preview=_preview(event),
+                           likes=likes_for([event], current_user))
+
+
+@bp.post("/events/<int:event_id>/like")
+@login_required
+def like(event_id):
+    """Toggle the "Interested" mark. Needs a login and the CSRF token (checked for every POST).
+    Answers JSON to the page script, or redirects back for a plain form post (no JavaScript)."""
+    event = db.get_or_404(Event, event_id)
+    liked, count = toggle_like(event.id, current_user.id)
+    if request.accept_mimetypes.best_match(["text/html", "application/json"]) == "application/json":
+        return jsonify(liked=liked, count=count)
+    flash("Marked as interested." if liked else "Removed from your interests.", "success")
+    back = _safe_next(request.form.get("next"))
+    if back == url_for("events.list_events") and not request.form.get("next"):
+        back = url_for("events.detail", event_id=event.id)
+    return redirect(back)
 
 
 PREVIEW_TEXT_LENGTH = 160
