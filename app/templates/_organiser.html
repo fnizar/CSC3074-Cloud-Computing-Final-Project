@@ -24,7 +24,10 @@
     <div class="card__body">
       <h2 class="organiser__title" id="organiser-heading">Organiser</h2>
       {% if event.organiser_name %}<p class="organiser__name">{{ event.organiser_name }}</p>{% endif %}
-      {% if event.contact_email or event.contact_phone %}
+      {% if (event.contact_email or event.contact_phone) and not current_user.is_authenticated %}
+        {# Email and phone are only for logged-in students, so scrapers can't harvest them. #}
+        <p class="organiser__login"><a href="{{ url_for('auth.login', next=request.path) }}">Log in to see contact details</a></p>
+      {% elif event.contact_email or event.contact_phone %}
         <ul class="organiser__contact">
           {% if event.contact_email %}<li><a href="mailto:{{ event.contact_email }}">{{ icon('email') }}<span>{{ event.contact_email }}</span></a></li>{% endif %}
           {% if event.contact_phone %}<li><a href="tel:{{ event.contact_phone|replace(' ', '') }}">{{ icon('phone') }}<span>{{ event.contact_phone }}</span></a></li>{% endif %}

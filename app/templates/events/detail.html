@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% from "_event.html" import poster, status_badge, places_bar with context %}
 {% from "_campus.html" import campus_map %}
-{% from "_organiser.html" import organiser_card %}
+{% from "_organiser.html" import organiser_card with context %}
 {% from "_share.html" import share %}
 {% block title %}{{ event.title }} – Campus Events{% endblock %}
 {% block meta %}

@@ -149,3 +149,20 @@ def test_organiser_name_is_escaped(client):
     signup(client)
     body = client.get(f"/events/{event.id}").get_data(as_text=True)
     assert "<script>alert(1)</script>" not in body and "&lt;script&gt;" in body
+
+
+def test_email_and_phone_are_hidden_from_logged_out_visitors(client):
+    event = place_organiser(
+        add_event(title="Club night"), organiser_name="Cloud Club", contact_email="club@example.com",
+        contact_phone="+60 3-1234 5678", instagram_url="https://instagram.com/club",
+        website_url="https://club.example.org")
+    body = client.get(f"/events/{event.id}").get_data(as_text=True)
+    assert "club@example.com" not in body and "1234 5678" not in body and "tel:" not in body
+    assert "Log in to see contact details" in body and f"/login?next=/events/{event.id}" in body
+    # Name, social links and website stay public.
+    assert "Cloud Club" in body
+    assert 'href="https://instagram.com/club"' in body and 'href="https://club.example.org"' in body
+
+    signup(client)
+    body = client.get(f"/events/{event.id}").get_data(as_text=True)
+    assert 'href="mailto:club@example.com"' in body and "Log in to see contact details" not in body

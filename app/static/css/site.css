@@ -820,6 +820,7 @@ a.campus-map__building:focus-visible .campus-map__shape { stroke: var(--color-ac
 .organiser__name { font-weight: 700; margin-bottom: var(--space-3); }
 .organiser__contact, .organiser__links { list-style: none; margin: 0; padding: 0; }
 .organiser__contact { display: grid; gap: var(--space-2); }
+.organiser__login { margin: 0; font-size: var(--text-small); }
 .organiser__contact a { display: inline-flex; align-items: center; gap: var(--space-2); overflow-wrap: anywhere; }
 .organiser__links { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-4); }
 .organiser__link {
