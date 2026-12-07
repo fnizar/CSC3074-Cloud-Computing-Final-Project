@@ -47,7 +47,8 @@ def list_events():
     upcoming = db.session.scalars(query).all()
     return render_template("events/list.html", events=upcoming, my_statuses=_my_statuses(),
                            filters=filters, filtering=_is_filtering(filters),
-                           likes=likes_for(upcoming, current_user))
+                           likes=likes_for(upcoming, current_user),
+                           campus_label=get_campus()["short_name"])
 
 
 @bp.get("/events/past")

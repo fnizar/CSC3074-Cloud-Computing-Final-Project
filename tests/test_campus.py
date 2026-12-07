@@ -58,6 +58,8 @@ def test_campus_config_points_to_another_plan(tmp_path):
     plan = json.loads(BUNDLED_FILE.read_text(encoding="utf-8"))
     plan["buildings"] = [{"id": "X1", "name": "Test Tower", "shape": [[0, 0], [10, 0], [10, 10]],
                           "label_at": [5, 5]}]
+    plan["name"] = "Example Polytechnic"
+    del plan["short_name"]  # optional: falls back to the name
     path = tmp_path / "campus.json"
     path.write_text(json.dumps(plan), encoding="utf-8")
 
@@ -70,7 +72,14 @@ def test_campus_config_points_to_another_plan(tmp_path):
         assert [b["id"] for b in get_campus()["buildings"]] == ["X1"]
         body = app.test_client().get("/map").get_data(as_text=True)
         assert "Test Tower" in body and "Academic Block A" not in body
+        home = app.test_client().get("/").get_data(as_text=True)
+        assert "Example Polytechnic · what's on" in home and "Sunway" not in home
         db.drop_all()
+
+
+def test_home_page_names_the_campus_from_the_plan_file(client):
+    assert get_campus()["short_name"] == "Sunway campus"
+    assert "Sunway campus · what's on" in client.get("/").get_data(as_text=True)
 
 
 def test_repeated_building_id_is_refused(tmp_path):

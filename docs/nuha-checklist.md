@@ -64,8 +64,9 @@ Jaime builds and runs everything inside AWS. Tick a box (`[x]`) only when it wor
 - [ ] Share a local event link to myself on WhatsApp Web; the full preview (with poster) only works on a public address, so check again on the AWS load balancer after shipping
 - [x] **Phase 5 – "Interested" (like) button:** migration `c3e5a7b9d024` adds the `event_likes` table (UNIQUE event + student, foreign keys cascade); `POST /events/<id>/like` toggles (login + CSRF required; a racing duplicate INSERT is caught as `IntegrityError` and treated as already liked); JSON for the page script, redirect back for plain form posts (works without JavaScript); heart with count on the event page and cards, logged-out visitors see the count and "Log in to like"; "Most popular" sort on the events list; "Interested" column on the dashboard; demo likes in `seed-demo`; 14 new tests
 - [ ] Check likes in two browsers with two different student accounts (counts go up and down for both)
-- [ ] Phase 6 – Waitlist (only if I say go)
-- [ ] Phase 7 – Open-source readiness
+- [ ] Phase 6 – Waitlist (skipped for now, my decision on 2026-12-07)
+- [x] **Phase 7 – Open-source readiness:** secrets and privacy scan of the whole Git history (`docs/secrets-scan-report.md`: no real secrets; detect-secrets hits are all test/demo values); `LICENSE` (MIT, Nuha Nizar and Jaimelynn Wong), `CONTRIBUTING.md` (run, test, additive migrations only), `SECURITY.md` (private reporting), `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1), issue and pull request templates; home page campus label now comes from `campus.json` (`short_name`); `.env.example` lists every setting (with a test that keeps it complete); README: new screenshots (map, organiser card + share + likes, Most popular), "Use it for your own campus", contributing, license and credits
+- [ ] **Before making the repo public:** read the scan report and decide on its 5 points; turn on GitHub private vulnerability reporting (Settings → Code security) so SECURITY.md works; Jaime agrees (her CloudFormation templates are in the repo)
 - [ ] Phase 8 – Final checks
 
 ## 4. Hand-off to Jaime for AWS 🔄

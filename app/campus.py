@@ -59,6 +59,8 @@ def load_campus(path: Path) -> dict:
 
     return {
         "name": raw.get("name", "Campus"),
+        # Short label for the home page ("<short_name> · what's on"); defaults to the name.
+        "short_name": raw.get("short_name") or raw.get("name", "Campus"),
         "note": raw.get("note", ""),
         "view_box": raw.get("viewBox", "0 0 1000 700"),
         "buildings": buildings,
