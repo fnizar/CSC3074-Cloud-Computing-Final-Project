@@ -1,0 +1,39 @@
+# Deployment
+
+## Shipping a new version
+
+Once the AWS stacks exist, a new version goes live with one command, run in Git Bash inside a
+Learner Lab session (after pasting the session's credentials into `~/.aws/credentials`):
+
+```bash
+scripts/ship.sh
+```
+
+It checks you are on a clean `main`, builds the release zip, uploads it and updates the app
+and worker stacks (`scripts/deploy.sh app worker`), replaces the servers with an **instance
+refresh** (half of them keep serving the whole time), and finally prints `/health` and the
+version the load balancer now serves.
+
+There is **no manual database step**: each new web server runs `flask safe-upgrade` before it
+starts. It takes a MySQL named lock so only one server migrates at a time, and if a migration
+fails that server never starts, so the load balancer keeps using the old ones. Migrations are
+always additive, so old and new servers can share the database during the refresh.
+
+The EC2 launch template downloads the release, loads its settings from SSM Parameter Store
+and starts Gunicorn behind Nginx – no manual steps, so Auto Scaling can launch new servers
+on its own. Everything the AWS side needs is in [`handoff-jaime.md`](handoff-jaime.md).
+
+## Continuous integration
+
+Every push and pull request to `main` runs [GitHub Actions](../.github/workflows/ci.yml): the
+full test suite, `flask safe-upgrade` twice against a real MySQL 8 container, the
+concurrency experiment (it must report CORRECT), and the release build. The release zip is
+attached to each run as a downloadable artifact.
+
+**Why CI does not deploy:** Learner Lab credentials expire every few hours and Learner Lab
+cannot create IAM users or GitHub OIDC roles, so GitHub cannot hold working AWS credentials;
+`scripts/ship.sh`, run inside a lab session, is the deploy step.
+
+---
+
+[← Back to the README](../README.md) · [All docs](README.md)

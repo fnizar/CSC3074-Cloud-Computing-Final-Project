@@ -13,7 +13,7 @@ In short:
 ## Reporting
 
 If someone's behaviour worries you, contact the maintainers privately through
-GitHub (see the profile pages of the people listed in [the README](README.md#-team)).
+GitHub (see the profile pages of the people listed in [the README](README.md#team)).
 Every report is reviewed and kept confidential. The maintainers may remove comments,
 commits or other contributions, and may ban anyone who does not follow this code, as
 described in the Contributor Covenant's enforcement guidelines.
