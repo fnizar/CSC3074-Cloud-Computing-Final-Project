@@ -67,7 +67,7 @@ and the database guarantees that nobody is ever given a place that doesn't exist
     <td width="33%" valign="top">
       <img src="docs/assets/icon-ship.svg" width="40" alt=""><br>
       <b>One-command releases</b><br>
-      <sub><code>scripts/ship.sh</code> builds, uploads and rolls out a release with zero downtime. Database migrations run themselves, one server at a time.</sub>
+      <sub><code>scripts/ship.sh</code> builds, uploads and rolls out a release with zero downtime, replacing servers one at a time (Learner Lab blocks instance refreshes, so it does the rolling update itself). Database migrations run themselves, one server at a time.</sub>
     </td>
   </tr>
 </table>

@@ -10,14 +10,38 @@ scripts/ship.sh
 ```
 
 It checks you are on a clean `main`, builds the release zip, uploads it and updates the app
-and worker stacks (`scripts/deploy.sh app worker`), replaces the servers with an **instance
-refresh** (half of them keep serving the whole time), and finally prints `/health` and the
-version the load balancer now serves.
+and worker stacks (`scripts/deploy.sh app worker`), replaces the servers **one at a time**,
+and finally prints `/health` and the version the load balancer now serves.
+
+### How the servers are replaced
+
+Learner Lab's service control policy denies `autoscaling:StartInstanceRefresh`, so `ship.sh`
+does its own rolling replacement, `cer-web-asg` first, then `cer-worker-asg`:
+
+1. It records the instance IDs running now (the old ones).
+2. For each old instance, one at a time:
+   - raises the group's desired capacity by one (`set-desired-capacity`, within the group's max)
+   - waits until the new instance is `InService`, and for the web group also `healthy` in the
+     `cer-web-tg` target group
+   - terminates the old instance with `terminate-instance-in-auto-scaling-group
+     --should-decrement-desired-capacity`
+   - waits until the group is back to its normal size with every instance healthy.
+
+   The web group never has fewer than its normal number of healthy servers.
+3. **Fallback:** if `set-desired-capacity` or `terminate-instance-in-auto-scaling-group` is
+   also denied (AccessDenied), it terminates one old instance at a time without changing the
+   desired capacity (using `ec2 terminate-instances` if the Auto Scaling call is refused),
+   waits until Auto Scaling's replacement is healthy, then does the next. The group runs one
+   server short for a few minutes each time. The same happens for a group already at its max.
+
+The script prints which method it used (`== servers replaced using: ...`). If a new server
+never becomes healthy, it stops after 45 minutes (`REFRESH_TIMEOUT`) without removing any
+more old servers.
 
 There is **no manual database step**: each new web server runs `flask safe-upgrade` before it
 starts. It takes a MySQL named lock so only one server migrates at a time, and if a migration
 fails that server never starts, so the load balancer keeps using the old ones. Migrations are
-always additive, so old and new servers can share the database during the refresh.
+always additive, so old and new servers can share the database during the replacement.
 
 The EC2 launch template downloads the release, loads its settings from SSM Parameter Store
 and starts Gunicorn behind Nginx – no manual steps, so Auto Scaling can launch new servers

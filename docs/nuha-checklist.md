@@ -77,6 +77,8 @@ Jaime builds and runs everything inside AWS. Tick a box (`[x]`) only when it wor
 - [x] Gunicorn entry point `app:create_app()` on 127.0.0.1:8000; worker entry `python -m worker.worker`; server files in `deploy/`
 - [x] Commands Jaime runs once: `flask create-admin` (in `docs/handoff-jaime.md`); `flask db upgrade` is now automatic (`flask safe-upgrade` on every web start)
 - [x] Shipping a new version is one command for Jaime: `scripts/ship.sh` (hand-off section 0)
+- [x] `ship.sh` step 4 no longer uses an instance refresh (Learner Lab denies `autoscaling:StartInstanceRefresh`, found by Jaime shipping 584fd5e): it replaces servers one at a time (scale up by one → new server InService and healthy in `cer-web-tg` → terminate the old one with decrement), with a terminate-only fallback if those calls are denied too. Rehearsed with a fake AWS CLI (normal, three AccessDenied cases, group at max, timeout)
+- [ ] Ask Jaime to run `scripts/ship.sh` again and send me the `servers replaced using` line, `/health` and the `Shipped` line
 - [ ] Send Jaime `docs/handoff-jaime.md`. It covers: posters upload **through the app** (not browser → S3), so the bucket needs **no CORS rule**; instances need `s3:PutObject`, `s3:GetObject`, `s3:DeleteObject` on `posters/*`
 - [ ] First release deployed by Jaime and checked on the ALB address
 

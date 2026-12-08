@@ -18,21 +18,42 @@ That's all. The script:
 - checks you are on a clean `main`, then pulls
 - builds the release zip
 - runs `scripts/deploy.sh app worker` (uploads the zip to `deploy/` and updates `ReleaseKey`)
-- starts an **instance refresh** on `cer-web-asg` and `cer-worker-asg` (`MinHealthyPercentage` 50,
-  warm-up 300 s, so half the servers keep serving) and prints progress every 30 s
+- replaces the servers **one at a time**, `cer-web-asg` first, then `cer-worker-asg`, and prints
+  progress every 30 s:
+  1. notes the instance IDs running now (the old ones)
+  2. for each old one: raises the desired capacity by 1 (`set-desired-capacity`, within the
+     group's max), waits until the new server is `InService` (and `healthy` in `cer-web-tg`
+     for the web group), then removes the old one with
+     `terminate-instance-in-auto-scaling-group --should-decrement-desired-capacity` and waits
+     until the group is back to its normal size with every server healthy
+  3. **fallback:** if Learner Lab also refuses `set-desired-capacity` or
+     `terminate-instance-in-auto-scaling-group` (AccessDenied), it terminates one old server at
+     a time instead (with `ec2 terminate-instances` if the Auto Scaling call is refused) and
+     waits until Auto Scaling's replacement is healthy before the next one. The web group then
+     runs on one server for a few minutes each time; the site stays up.
+
+  It prints `== method: scale-up` or `== method: terminate-only (...)` when it decides, and
+  `== servers replaced using: ...` at the end. Please send Nuha that line too.
 - prints `/health` from the load balancer and checks the footer shows the new version.
 
-It takes about 10–15 minutes. Send Nuha the `/health` line and the "Shipped: version …" line
-at the end.
+It takes about 15–25 minutes. Send Nuha the `/health` line, the "servers replaced using" line
+and the "Shipped: version …" line at the end.
+
+**Why not an instance refresh?** The first version of `ship.sh` used
+`aws autoscaling start-instance-refresh`, but Learner Lab's service control policy denies
+`autoscaling:StartInstanceRefresh` (found when shipping 584fd5e on 8 Dec), so the script now
+does the rolling replacement itself.
 
 **No database step any more.** Each new web server runs `flask safe-upgrade` before it starts
 (`ExecStartPre` in `deploy/cer-web.service`). It takes a MySQL lock (`GET_LOCK('cer_migrate')`), so
 only one server migrates at a time, then applies any new migrations. If a migration fails, that
 server's web service does not start, its `/health` fails, and the load balancer keeps using the
-old servers, so the site stays up. In that case `ship.sh` stops and reports the refresh failure;
-look at `journalctl -u cer-web` on the new instance (Session Manager) and tell Nuha.
+old servers, so the site stays up. In that case `ship.sh` stops after 45 minutes and says so
+(old servers are only removed after their replacement is ready);
+look at `journalctl -u cer-web` on the new instance (Session Manager) and tell Nuha. The
+message also shows the command to put the group back to its normal desired capacity.
 Migrations are always additive (new tables or new nullable columns), so old and new servers
-can run side by side during the refresh. The worker never migrates.
+can run side by side during the replacement. The worker never migrates.
 
 **Why GitHub can't deploy by itself:** Learner Lab credentials expire every few hours and the
 lab can't create IAM users or GitHub OIDC roles, so GitHub cannot hold working AWS credentials.

@@ -24,9 +24,9 @@ scripts/teardown.sh                                     # end of every session
   are missing and never overwrites them, so every server shares one secret key.
 - `scripts/deploy.sh app worker` starts `cer-db` first if it is stopped. Without
   `RELEASE_ZIP` or `RELEASE_KEY`, the stacks keep the release they already run.
-- A new release changes the launch templates but not running instances. Replace them with
-  `aws autoscaling start-instance-refresh --auto-scaling-group-name cer-web-asg --preferences MinHealthyPercentage=50`
-  (and the same for `cer-worker-asg`).
+- A new release changes the launch templates but not running instances. `scripts/ship.sh`
+  replaces them one at a time (Learner Lab denies `start-instance-refresh`); see
+  [`docs/deployment.md`](../docs/deployment.md).
 - `scripts/teardown.sh --everything` is for the end of the project only. Empty the
   bucket in the S3 console first.
 
