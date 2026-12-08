@@ -61,6 +61,25 @@ Nothing was changed and no history was rewritten.
    - That matches your AI-use disclosure, but it's your call whether to keep them in the
      public repo.
 
+## Decisions (8 December 2026, Nuha)
+
+1. **Emails:** removed Nuha's Gmail address from `CLAUDE.md` and
+   `docs/nuha-checklist.md`. Commit author lines are left as they are (no history rewrite).
+2. **Jaime's commit name:** left as it is (no history rewrite).
+3. **Local and demo passwords:** left in the repo on purpose. They only work on a laptop.
+   `SECURITY.md` lists them as public test values.
+4. **`amy@1example.com`:** changed to `amy@example.com` in `CLAUDE.md` and
+   `docs/claude-code-spec.md`. No seed code used it.
+5. **AI files:** `CLAUDE.md` and the spec files stay; they are part of the AI-use
+   disclosure.
+
+**When the repo goes public:** only **after the coursework is marked and the AWS stacks
+are torn down** (`scripts/teardown.sh --everything`), and only with Jaime's agreement. By then there
+is no live server where the demo or local passwords could be tried. Before switching it
+to public:
+- turn on GitHub private vulnerability reporting (Settings → Code security)
+- run this scan again on the latest `main`.
+
 ## If something had been found
 
 The usual options:

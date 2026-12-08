@@ -10,7 +10,7 @@ Jaime builds and runs everything inside AWS. Tick a box (`[x]`) only when it wor
 ## 1. Local setup ✅
 
 - [x] Git, Python 3.12, Docker Desktop, VS Code installed
-- [x] Repo cloned; commits show Nuha Nizar / nuhanizar4@gmail.com
+- [x] Repo cloned; commits show Nuha Nizar and my own email
 - [x] README.md and .gitignore
 - [x] Local MySQL 8 in Docker (`docker compose up -d`, port 3307)
 - [x] `.env` created from `.env.example` (never committed)
@@ -52,7 +52,7 @@ Jaime builds and runs everything inside AWS. Tick a box (`[x]`) only when it wor
 - [ ] **Screenshots to take myself** → `evidence/nuha/`: concurrency experiment (safe + naive), home page, event detail, check-in success, dashboard, Locust summary; and the 4 README screenshots → `docs/screenshots/`
 - [x] **Phase H – Final verification (2026-12-05):** 84 tests pass; concurrency experiment `--mode safe` → CORRECT (10 of 10, 50 attempts); release zip builds and contains `app/static/`; every page loads as admin and as a student, `/health` 200; `git status` clean, no `.env` / `instance/` / `build/` / keys committed; footer line unchanged; no AI attribution in commits
 
-## 3c. Spec v2 (`docs/claude-code-spec-v2.md`) 🔄
+## 3c. Spec v2 (`docs/claude-code-spec-v2.md`) ✅
 
 - [x] **Phase 1 – One-command shipping:** `flask safe-upgrade` (MySQL `GET_LOCK('cer_migrate', 120)` → Alembic upgrade → release; SQLite skips the lock) runs as `ExecStartPre` in `cer-web.service` (worker never migrates); `scripts/ship.sh` (clean main → build → `deploy.sh app worker` → instance refresh on both ASGs → `/health` + footer version); GitHub Actions CI (tests, safe-upgrade on MySQL 8, concurrency experiment, release zip artifact); CI badge; "Shipping a new version" in README and hand-off. Checked locally: safe-upgrade on MySQL, two at once, and waits while another holds the lock
 - [ ] Check the first CI run is green on GitHub and the release artifact downloads
@@ -67,7 +67,8 @@ Jaime builds and runs everything inside AWS. Tick a box (`[x]`) only when it wor
 - [ ] Phase 6 – Waitlist (skipped for now, my decision on 2026-12-07)
 - [x] **Phase 7 – Open-source readiness:** secrets and privacy scan of the whole Git history (`docs/secrets-scan-report.md`: no real secrets; detect-secrets hits are all test/demo values); `LICENSE` (MIT, Nuha Nizar and Jaimelynn Wong), `CONTRIBUTING.md` (run, test, additive migrations only), `SECURITY.md` (private reporting), `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1), issue and pull request templates; home page campus label now comes from `campus.json` (`short_name`); `.env.example` lists every setting (with a test that keeps it complete); README: new screenshots (map, organiser card + share + likes, Most popular), "Use it for your own campus", contributing, license and credits
 - [ ] **Before making the repo public:** read the scan report and decide on its 5 points; turn on GitHub private vulnerability reporting (Settings → Code security) so SECURITY.md works; Jaime agrees (her CloudFormation templates are in the repo)
-- [ ] Phase 8 – Final checks
+- [x] **Phase 8 – Final checks (2026-12-08):** 171 tests pass and CI is green on every push; `concurrency_experiment.py --mode safe` → CORRECT (50 attempts, 10 places, 10 accepted, 10 rows, counter 10); `seed-demo` run again (safe twice); in the browser: created an event with building B, room, directions, organiser email and Instagram/X links → map highlights the Library, organiser card and links (`nofollow`, new tab), Interested 0 → 1, Share menu + Copy link ("Copied!"), register (5 → 4 left), `.ics` download, cancel (back to 5), delete; at phone width (375 px) home, Most popular, map, event pages and My registrations fit with no sideways scrolling, the dashboard table scrolls inside its box. Small fixes first: my Gmail removed from `CLAUDE.md` and this checklist, `amy@1example.com` → `amy@example.com` in the docs, decisions and "public only after marking and AWS teardown" added to the scan report
+- [ ] **Still for me:** real building names/positions in `campus.json` (optional); send Jaime the ship message; after `scripts/ship.sh`, check the footer version, `/health`, a link preview and likes on the AWS address; making the repo public only after marking + `teardown.sh --everything` + Jaime agrees
 
 ## 4. Hand-off to Jaime for AWS 🔄
 

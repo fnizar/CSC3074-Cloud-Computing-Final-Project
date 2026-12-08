@@ -16,7 +16,7 @@ integrity) and about Nuha's own Git commits, deep dive and reflection.
 
 - **Never add `Co-Authored-By` lines or any Claude/AI attribution to commits, PRs,
   code comments or files.** Nuha asked for this explicitly.
-- Commits are authored as `Nuha Nizar <nuhanizar4@gmail.com>` (already her git config).
+- Commits are authored as `Nuha Nizar` with her own email (already her git config).
 - AI use **is** disclosed in the report instead: add a row to `docs/ai-use-log.md`
   for each work session (date, what Claude did, what Nuha checked).
 - Explain steps to Nuha simply, one path at a time, as if for a beginner; she runs
@@ -36,7 +36,7 @@ docker compose up -d                                        # local MySQL on por
 .venv\Scripts\python -m pytest
 ```
 
-Local accounts: admin `admin@cer.local` / `cloud2026`; student `amy@1example.com`.
+Local accounts: admin `admin@cer.local` / `cloud2026`; student `amy@example.com`.
 Demo data: `flask seed-demo` / `flask clean-demo` (demo student `demo-1@example.com` / `demo12345`).
 Without `S3_BUCKET`/`SQS_QUEUE_URL`, files go to `instance/uploads/` and QR tickets
 are made straight away, so everything works without AWS.

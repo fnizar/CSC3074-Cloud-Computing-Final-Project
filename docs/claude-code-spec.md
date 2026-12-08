@@ -33,7 +33,7 @@ After each phase Nuha replies, e.g. "looks good, do Phase B", or says what to ch
 
 1. Do the phases **in order**. One phase = one or more small commits.
 2. At the end of every phase: run the app, check the pages as **admin**
-   (`admin@cer.local` / `cloud2026`) and as a **student** (`amy@1example.com`), run
+   (`admin@cer.local` / `cloud2026`) and as a **student** (`amy@example.com`), run
    `.venv\Scripts\python -m pytest`, update `docs/nuha-checklist.md` and add a row to
    `docs/ai-use-log.md`, commit, push, then **stop and tell Nuha what to look at** in the
    browser before starting the next phase.
