@@ -20,12 +20,20 @@ That's all. The script:
 - runs `scripts/deploy.sh app worker` (uploads the zip to `deploy/` and updates `ReleaseKey`)
 - replaces the servers **one at a time**, `cer-web-asg` first, then `cer-worker-asg`, and prints
   progress every 30 s:
-  1. notes the instance IDs running now (the old ones)
+  1. suspends **AZ rebalancing** on the group (`suspend-processes --scaling-processes
+     AZRebalance`) and notes the instance IDs running now (the old ones)
   2. for each old one: raises the desired capacity by 1 (`set-desired-capacity`, within the
      group's max), waits until the new server is `InService` (and `healthy` in `cer-web-tg`
-     for the web group), then removes the old one with
+     for the web group), then removes an old server **in the same AZ as the new one** with
      `terminate-instance-in-auto-scaling-group --should-decrement-desired-capacity` and waits
-     until the group is back to its normal size with every server healthy
+     until the group is back to its normal size with every server healthy.
+     If no old server is left in the new one's AZ, it terminates an old one *without*
+     lowering the size (so its replacement starts in that AZ), then sets the size back
+     (Auto Scaling removes a server from the fuller AZ), so the AZs stay even.
+     An old server that Auto Scaling has already removed by itself is skipped
+     ("already replaced by Auto Scaling").
+  3. resumes AZ rebalancing (`resume-processes`) when the group is done, **and also if the
+     script fails or is stopped** (a `trap`), then waits until the AZs are even
   3. **fallback:** if Learner Lab also refuses `set-desired-capacity` or
      `terminate-instance-in-auto-scaling-group` (AccessDenied), it terminates one old server at
      a time instead (with `ec2 terminate-instances` if the Auto Scaling call is refused) and
@@ -35,6 +43,15 @@ That's all. The script:
   It prints `== method: scale-up` or `== method: terminate-only (...)` when it decides, and
   `== servers replaced using: ...` at the end. Please send Nuha that line too.
 - prints `/health` from the load balancer and checks the footer shows the new version.
+
+**First real run (8 Dec, 8aa6844):** scale-up worked, but the script stopped on the 2nd
+web server with "No managed instance found for instance ID i-033e…". The first new server
+had started in us-east-1a and the script then removed the old server in 1b, leaving both in
+1a; Auto Scaling's AZ rebalancing started a server in 1b and terminated the other old one
+by itself (activity log 06:34), so the script tried to remove a server that was already gone.
+Fixed by the three changes above. If AZ rebalancing was already suspended before `ship.sh`
+runs, it leaves it suspended. If the script ever stops while AZ rebalancing is suspended and
+cannot resume it, it prints the `resume-processes` command to run.
 
 It takes about 15–25 minutes. Send Nuha the `/health` line, the "servers replaced using" line
 and the "Shipped: version …" line at the end.
