@@ -126,3 +126,7 @@ each with its own database connection.
    `alerts@example.com` (pending confirmation). Jaimelynn's address was subscribed and confirmed for this session.
 7. **The laptop's internet dropped twice** (about 17:14–17:48, and briefly around 18:02–18:10). This
    delayed T6 run 3 and slowed the screenshot timing in T4, but did not affect AWS.
+8. **The poster preview on the create-event form is blocked by the Content Security Policy.** Choosing a
+   poster shows a broken image, and the browser console reports that loading the `blob:` image violates
+   `img-src 'self' data: https://*.amazonaws.com`. The upload itself still works and the poster shows on
+   the event page. Fix: add `blob:` to `img-src`. Found while recording the admin walkthrough (19:45).
