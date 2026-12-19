@@ -94,3 +94,6 @@ keys and passwords from screenshots before saving them.
 | 2026-12-19 | T7 safe mode, run 1: exactly 10 accepted for 10 places | T7 | `evidence/jaime/T7-safe-1.png` |
 | 2026-12-19 | T7 safe mode, run 2: exactly 10 accepted for 10 places | T7 | `evidence/jaime/T7-safe-2.png` |
 | 2026-12-19 | T7 safe mode, run 3: exactly 10 accepted for 10 places | T7 | `evidence/jaime/T7-safe-3.png` |
+| 2026-12-19 | T6 run 3: cer-alb-5xx alarm email, 33 5xx errors in the 09:45 UTC period (17:45 MYT) | T6, T11 | `evidence/jaime/T6-run3-04-alarm-email-5xx.png` |
+| 2026-12-19 | T6 run 3: cer-healthy-hosts-low ALARM email at 09:53:59 UTC (17:53:59 MYT) | T6, T11 | `evidence/jaime/T6-run3-05-alarm-email-hosts-alarm.png` |
+| 2026-12-19 | T6 run 3: cer-healthy-hosts-low back to OK at 09:55:59 UTC (17:55:59 MYT) | T6, T11 | `evidence/jaime/T6-run3-06-alarm-email-hosts-ok.png` |

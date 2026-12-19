@@ -50,6 +50,8 @@ Footer: `Served by instance i-0b52ae57288ae4c54 in us-east-1b · version 982dac2
   about 15 more seconds. These were requests already sent to the instance that was shutting down,
   before the load balancer marked it unhealthy (17–29 s after the termination).
 - After that, no request failed, while only one instance served traffic until the replacement was healthy.
+- The alarms emailed again during run 3: `cer-alb-5xx` (33 errors in the 17:45 period, email 17:52:29),
+  `cer-healthy-hosts-low` ALARM at 17:53:59 and OK at 17:55:59 (T6-run3-04 to 06).
 - Run 3 started late (17:48) because the laptop lost its internet connection from about 17:14 to 17:48.
 
 ### T4, T5, T11: scale out, scale in, alarm (200 Locust users, 10 minutes, 17:54:31–18:04:31)
