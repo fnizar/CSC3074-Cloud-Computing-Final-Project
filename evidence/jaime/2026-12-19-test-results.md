@@ -78,10 +78,26 @@ Footer: `Served by instance i-0b52ae57288ae4c54 in us-east-1b · version 982dac2
 - `flask clean-load-test`: removed 200 load-test students, 927 of their registrations and 5 load-test events.
 - Learner Lab credit at the end: US$39 of US$50 used (22-credit-end.png).
 
-## Not done yet
+### T7: two servers selling the same seat (laptop, 19:39–19:40)
 
-- T7 local runs (naive and safe, 3 each): Docker Desktop is installed on the laptop, but it needs WSL,
-  which needs an admin prompt and a restart. These runs are still to do.
+Local MySQL 8.0.46, capacity 10, 50 registrations released at the same instant from 50 threads,
+each with its own database connection.
+
+| Run | Mode | Accepted | Rows in DB | seats_taken counter | Result |
+|---|---|---|---|---|---|
+| 1 | naive | 11 | 11 | 2 | OVERBOOKED |
+| 2 | naive | 50 | 50 | 8 | OVERBOOKED |
+| 3 | naive | 41 | 41 | 9 | OVERBOOKED |
+| 1 | safe | 10 | 10 | 10 | CORRECT |
+| 2 | safe | 10 | 10 | 10 | CORRECT |
+| 3 | safe | 10 | 10 | 10 | CORRECT |
+
+- Naive mode overbooked every time, by 1 to 40 places, and its seat counter no longer matched the rows
+  (lost updates). Safe mode accepted exactly the capacity every time, with the counter matching the rows.
+- Docker could not be used: virtualization is switched off in this laptop's firmware, so Docker Desktop
+  cannot start. The same MySQL 8.0 was run instead from the official Windows zip (mysql-8.0.46-winx64.zip,
+  MD5 checked against dev.mysql.com) on 127.0.0.1:3307 with the `.env.example` settings, then stopped and
+  deleted. The experiment script and settings are unchanged.
 
 ## Things that went wrong or were done differently
 

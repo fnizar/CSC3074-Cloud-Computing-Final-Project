@@ -88,3 +88,9 @@ keys and passwords from screenshots before saving them.
 | 2026-12-19 | Load test event 2 attendees: 1 registered of 1000, 184 sign-ups including cancelled (no event over capacity) | T7 | `evidence/jaime/T7-05-aws-capacity.png` |
 | 2026-12-19 | Learner Lab credit at the end of the session: US$39 of US$50 used (user name hidden) | Cost log | `evidence/jaime/22-credit-end.png` |
 | 2026-12-19 | Results, timings and findings for the session | All | `evidence/jaime/2026-12-19-test-results.md` |
+| 2026-12-19 | T7 naive mode, run 1: 11 accepted for 10 places (overbooked), local MySQL 8.0.46 | T7 | `evidence/jaime/T7-naive-1.png` |
+| 2026-12-19 | T7 naive mode, run 2: 50 accepted for 10 places (overbooked) | T7 | `evidence/jaime/T7-naive-2.png` |
+| 2026-12-19 | T7 naive mode, run 3: 41 accepted for 10 places (overbooked) | T7 | `evidence/jaime/T7-naive-3.png` |
+| 2026-12-19 | T7 safe mode, run 1: exactly 10 accepted for 10 places | T7 | `evidence/jaime/T7-safe-1.png` |
+| 2026-12-19 | T7 safe mode, run 2: exactly 10 accepted for 10 places | T7 | `evidence/jaime/T7-safe-2.png` |
+| 2026-12-19 | T7 safe mode, run 3: exactly 10 accepted for 10 places | T7 | `evidence/jaime/T7-safe-3.png` |
