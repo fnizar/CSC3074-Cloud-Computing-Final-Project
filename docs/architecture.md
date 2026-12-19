@@ -63,6 +63,7 @@ re-checks the condition. The result, measured with
 - Servers use an IAM instance role (temporary credentials), never stored access keys.
 - The connection to RDS is encrypted with TLS and the server certificate is verified.
 - The S3 bucket is private; users only get presigned links that expire after five minutes.
+- Every response carries browser security headers (`app/security_headers.py`): a Content-Security-Policy that only allows the site itself plus S3 images, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, a Referrer-Policy and a Permissions-Policy.
 - Passwords are hashed with scrypt; every form has CSRF protection; QR tickets are signed so
   they cannot be forged; CSV exports neutralise spreadsheet formulas.
 

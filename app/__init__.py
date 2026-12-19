@@ -36,6 +36,9 @@ def create_app(config_class=Config):
     from .health import bp as health_bp
     from .registrations import bp as registrations_bp
 
+    from . import security_headers
+
+    security_headers.init_app(app)
     app.register_blueprint(health_bp)
     app.register_blueprint(auth_bp)
     app.register_blueprint(events_bp)
