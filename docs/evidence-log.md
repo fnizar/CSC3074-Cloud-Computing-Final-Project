@@ -35,3 +35,12 @@ keys and passwords from screenshots before saving them.
 | 2026-12-05 | A poster link opened after 5 minutes: AccessDenied, Request has expired | T8 | `evidence/jaime/19-t8-expired-link.png` |
 | 2026-12-05 | IMDSv2 required on every running web and worker instance | T8 | `evidence/jaime/19-t8-imdsv2.png` |
 | 2026-12-05 | CLI checks: RDS not public and encrypted; bucket blocks all public access | T8 | `evidence/jaime/20-cli-checks.png` |
+| 2026-12-19 | Home page on the live load balancer: hero, search and filters | T1 | `evidence/nuha/01-home.png` |
+| 2026-12-19 | Event list with seat counts, Almost full and Full badges, likes and Share buttons | T1 | `evidence/nuha/02-events-list.png` |
+| 2026-12-19 | Footer: page served by instance i-0f73e049061725957 in us-east-1a, version 5e4afb6 | T2 | `evidence/nuha/03-footer-instance-us-east-1a.png` |
+| 2026-12-19 | Footer: same page served by instance i-077ebdac2beafbaa8 in us-east-1b, version 5e4afb6 | T2 | `evidence/nuha/03-footer-instance-us-east-1b.png` |
+| 2026-12-19 | Event detail: building, directions, seats left, Share, log-in prompt to register or like | T1 | `evidence/nuha/04-event-detail.png` |
+| 2026-12-19 | Event page campus map with the building highlighted | T1 | `evidence/nuha/05-event-venue-map.png` |
+| 2026-12-19 | Campus map page with upcoming-event counts per building | T1 | `evidence/nuha/06-campus-map.png` |
+| 2026-12-19 | /health through the load balancer: status ok, database reachable | T2 | `evidence/nuha/07-health.png` |
+| 2026-12-19 | 30 requests to /health through the load balancer: 15 answered by us-east-1a, 15 by us-east-1b (alternating) | T2 | noted here, no file |
