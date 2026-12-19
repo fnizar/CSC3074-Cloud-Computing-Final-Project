@@ -49,3 +49,42 @@ keys and passwords from screenshots before saving them.
 | 2026-12-19 | Event detail on a phone-width screen | T1 | `evidence/nuha/10-mobile-event-detail.png` |
 | 2026-12-19 | Custom 404 page (wrong address) with the footer showing the serving instance | T1 | `evidence/nuha/11-custom-404-page.png` |
 | 2026-12-19 | Event page carries link-preview tags (og:title, og:description, og:image, twitter:card) and /events/2/poster redirects to the poster; response headers show nginx and no CSP, X-Frame-Options or X-Content-Type-Options | Share feature / security note | noted here, no file |
+| 2026-12-19 | Footer after shipping 982dac2: served by i-0b52ae57288ae4c54 in us-east-1b, version matches git log | Step 0 | `evidence/jaime/20-footer-new-version.png` |
+| 2026-12-19 | cer-web-asg before the tests: min 2, desired 2, max 4, two instances in us-east-1a and us-east-1b (AWS CLI) | T4 | `evidence/jaime/21-asg-before.png` |
+| 2026-12-19 | Registered for Load test event 1 as demo-1 | T1 | `evidence/jaime/T1-02-registered.png` |
+| 2026-12-19 | QR ticket #000264 shown in My registrations within 10 s | T1 | `evidence/jaime/T1-03-ticket-qr.png` |
+| 2026-12-19 | Registration cancelled (registered again afterwards) | T1 | `evidence/jaime/T1-04-cancelled.png` |
+| 2026-12-19 | Admin attendee list for Load test event 1 | T1 | `evidence/jaime/T1-05-admin-attendees.png` |
+| 2026-12-19 | Attendee CSV export, opened from S3 exports/ | T1 | `evidence/jaime/T1-06-csv.png` |
+| 2026-12-19 | S3 tickets/: ticket 264.png written by the worker (AWS CLI) | T1 | `evidence/jaime/T1-07-s3-ticket.png` |
+| 2026-12-19 | S3 posters/: event posters (AWS CLI) | T1 | `evidence/jaime/T1-08-s3-posters.png` |
+| 2026-12-19 | SQS cer-tickets and cer-tickets-dlq both at 0 messages (AWS CLI) | T1 | `evidence/jaime/T1-09-sqs.png` |
+| 2026-12-19 | My registrations before; footer shows instance A i-0b52ae57288ae4c54 (us-east-1b) | T3 | `evidence/jaime/T3-01-before.png` |
+| 2026-12-19 | Instance A just before termination at 16:57:25 (AWS CLI) | T3 | `evidence/jaime/T3-02-terminate.png` |
+| 2026-12-19 | After termination: registration #000264 still there, served by i-0b03ea9d68e575e12 (us-east-1a); yellow strip repeats the footer | T3 | `evidence/jaime/T3-03-after.png` |
+| 2026-12-19 | cer-web-asg activity: instance A terminated, replacement launched (AWS CLI) | T3 | `evidence/jaime/T3-04-asg-activity.png` |
+| 2026-12-19 | cer-web-tg: both targets healthy again at 17:00:44 (AWS CLI) | T3 | `evidence/jaime/T3-05-targets-healthy.png` |
+| 2026-12-19 | T6 run 1: terminate i-0b03ea9d68e575e12 at 17:02:40 (AWS CLI) | T6 | `evidence/jaime/T6-run1-01-terminate.png` |
+| 2026-12-19 | T6 run 1: target out of service at 17:03:09 (AWS CLI) | T6 | `evidence/jaime/T6-run1-02-targets.png` |
+| 2026-12-19 | T6 run 1: replacement healthy at 17:06:35 (AWS CLI) | T6 | `evidence/jaime/T6-run1-03-recovered.png` |
+| 2026-12-19 | T6 run 2: terminate i-0dcacf42a7ce926cd at 17:08:57 (AWS CLI) | T6 | `evidence/jaime/T6-run2-01-terminate.png` |
+| 2026-12-19 | T6 run 2: target out of service at 17:09:14 (AWS CLI) | T6 | `evidence/jaime/T6-run2-02-targets.png` |
+| 2026-12-19 | T6 run 2: replacement healthy at 17:13:07 (AWS CLI) | T6 | `evidence/jaime/T6-run2-03-recovered.png` |
+| 2026-12-19 | T6 run 3: terminate i-003e8dd8f56949402 at 17:49:19 (AWS CLI) | T6 | `evidence/jaime/T6-run3-01-terminate.png` |
+| 2026-12-19 | T6 run 3: target out of service at 17:49:43 (AWS CLI) | T6 | `evidence/jaime/T6-run3-02-targets.png` |
+| 2026-12-19 | T6 run 3: replacement healthy at 17:52:14 (AWS CLI) | T6 | `evidence/jaime/T6-run3-03-recovered.png` |
+| 2026-12-19 | Alarms before the 200-user test (AWS CLI) | T4 | `evidence/jaime/T4-01-alarms-ok.png` |
+| 2026-12-19 | CloudWatch graph before the test: web CPU, healthy targets, instances, ALB 5xx | T4 | `evidence/jaime/T4-02-dashboard-before.png` |
+| 2026-12-19 | Auto Scaling activity every 2 minutes during the 200-user test (AWS CLI), 5 files | T4 | `evidence/jaime/T4-03-asg-activity-1.png` to `-5.png` |
+| 2026-12-19 | cer-web-asg instances every 2 minutes during the test (AWS CLI); 3 in service from 18:00 | T4 | `evidence/jaime/T4-04-instances-1.png` to `-5.png` |
+| 2026-12-19 | CloudWatch graph every 2 minutes during the test; CPU peaks at 85% | T4 | `evidence/jaime/T4-05-dashboard-1.png` to `-5.png` |
+| 2026-12-19 | Scale-in: i-083d63b7461d80e58 terminated at 18:20:53, back to 2 (AWS CLI) | T5 | `evidence/jaime/T5-01-scale-in.png` |
+| 2026-12-19 | Alarms after the test, cer-web-cpu-high OK (AWS CLI) | T5 | `evidence/jaime/T5-02-alarm-ok.png` |
+| 2026-12-19 | cer-web-asg with 2 instances after scale-in (AWS CLI) | T5 | `evidence/jaime/T5-03-instances-after.png` |
+| 2026-12-19 | CloudWatch graph of the whole test: CPU rise, third instance, scale-in | T5 | `evidence/jaime/T5-04-dashboard-after.png` |
+| 2026-12-19 | Alarm email: cer-alb-5xx in ALARM after the T3 termination (account details hidden) | T11 | `evidence/jaime/T11-02-alarm-email-5xx.png` |
+| 2026-12-19 | Alarm email: cer-healthy-hosts-low in ALARM after the T3 termination | T11 | `evidence/jaime/T11-02-alarm-email-hosts-alarm.png` |
+| 2026-12-19 | Alarm email: cer-healthy-hosts-low back to OK | T11 | `evidence/jaime/T11-02-alarm-email-hosts-ok.png` |
+| 2026-12-19 | Load test event 2 attendees: 1 registered of 1000, 184 sign-ups including cancelled (no event over capacity) | T7 | `evidence/jaime/T7-05-aws-capacity.png` |
+| 2026-12-19 | Learner Lab credit at the end of the session: US$39 of US$50 used (user name hidden) | Cost log | `evidence/jaime/22-credit-end.png` |
+| 2026-12-19 | Results, timings and findings for the session | All | `evidence/jaime/2026-12-19-test-results.md` |

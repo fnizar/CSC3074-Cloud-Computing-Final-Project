@@ -1,0 +1,15 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+GET,/events/[id],"ConnectionResetError(10054, 'An existing connection was forcibly closed by the remote host', None, 10054, None)",3,2026-12-19T09:13:35Z,2026-12-19T09:13:37Z
+POST,/events/[id]/cancel,CatchResponseError('Cancel returned 502'),1,2026-12-19T09:08:58Z,2026-12-19T09:08:58Z
+GET,/events/[id],"gaierror(11001, 'getaddrinfo failed')",1,2026-12-19T09:13:44Z,2026-12-19T09:13:44Z
+GET,/ [home],HTTPError('504 Server Error: Gateway Time-out for url: / [home]'),8,2026-12-19T09:09:14Z,2026-12-19T09:09:23Z
+GET,/events/[id],HTTPError('502 Server Error: Bad Gateway for url: /events/[id]'),11,2026-12-19T09:08:56Z,2026-12-19T09:09:02Z
+POST,/events/[id]/register,CatchResponseError('Register returned 504'),2,2026-12-19T09:09:13Z,2026-12-19T09:09:14Z
+GET,/ [home],HTTPError('502 Server Error: Bad Gateway for url: / [home]'),10,2026-12-19T09:08:55Z,2026-12-19T09:09:02Z
+GET,/?q=[search],HTTPError('504 Server Error: Gateway Time-out for url: /?q=[search]'),3,2026-12-19T09:09:14Z,2026-12-19T09:09:16Z
+GET,/my/registrations,HTTPError('502 Server Error: Bad Gateway for url: /my/registrations'),3,2026-12-19T09:08:58Z,2026-12-19T09:09:02Z
+GET,/events/[id],HTTPError('504 Server Error: Gateway Time-out for url: /events/[id]'),6,2026-12-19T09:09:13Z,2026-12-19T09:09:18Z
+GET,/?q=[search],HTTPError('502 Server Error: Bad Gateway for url: /?q=[search]'),3,2026-12-19T09:08:56Z,2026-12-19T09:09:01Z
+GET,/?q=[search],"gaierror(11001, 'getaddrinfo failed')",1,2026-12-19T09:13:44Z,2026-12-19T09:13:44Z
+GET,/ [home],"ConnectionResetError(10054, 'An existing connection was forcibly closed by the remote host', None, 10054, None)",7,2026-12-19T09:13:36Z,2026-12-19T09:13:43Z
+POST,/events/[id]/register,CatchResponseError('Register returned 502'),4,2026-12-19T09:08:56Z,2026-12-19T09:08:59Z
