@@ -12,3 +12,7 @@ Screenshots of the live site on AWS, taken 19 December 2026 through the load bal
 | [05-event-venue-map.png](05-event-venue-map.png) | Event page campus map with the building highlighted | T1 |
 | [06-campus-map.png](06-campus-map.png) | Campus map page with upcoming-event counts per building | T1 |
 | [07-health.png](07-health.png) | /health through the load balancer: status ok, database reachable | T2 |
+| [08-login-page.png](08-login-page.png) | Log-in page (email and password, link to create an account) | T1 |
+| [09-past-events.png](09-past-events.png) | Past events archive page | T1 |
+| [10-mobile-event-detail.png](10-mobile-event-detail.png) | Event detail on a phone-width screen | T1 |
+| [11-custom-404-page.png](11-custom-404-page.png) | Custom 404 page (wrong address) with the footer showing the serving instance | T1 |

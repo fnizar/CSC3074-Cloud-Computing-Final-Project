@@ -44,3 +44,8 @@ keys and passwords from screenshots before saving them.
 | 2026-12-19 | Campus map page with upcoming-event counts per building | T1 | `evidence/nuha/06-campus-map.png` |
 | 2026-12-19 | /health through the load balancer: status ok, database reachable | T2 | `evidence/nuha/07-health.png` |
 | 2026-12-19 | 30 requests to /health through the load balancer: 15 answered by us-east-1a, 15 by us-east-1b (alternating) | T2 | noted here, no file |
+| 2026-12-19 | Log-in page (email and password, link to create an account) | T1 | `evidence/nuha/08-login-page.png` |
+| 2026-12-19 | Past events archive page | T1 | `evidence/nuha/09-past-events.png` |
+| 2026-12-19 | Event detail on a phone-width screen | T1 | `evidence/nuha/10-mobile-event-detail.png` |
+| 2026-12-19 | Custom 404 page (wrong address) with the footer showing the serving instance | T1 | `evidence/nuha/11-custom-404-page.png` |
+| 2026-12-19 | Event page carries link-preview tags (og:title, og:description, og:image, twitter:card) and /events/2/poster redirects to the poster; response headers show nginx and no CSP, X-Frame-Options or X-Content-Type-Options | Share feature / security note | noted here, no file |
