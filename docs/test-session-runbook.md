@@ -38,7 +38,7 @@ Commit as yourself. Do not add any "Co-Authored-By" line or any AI mention in co
 2. In that window run this. Replace `<password>` with a password you choose and remember:
 
    ```
-   sudo -u cer bash -c 'set -a; . /etc/cer/app.env; cd /opt/cer; FLASK_APP="app:create_app" venv/bin/flask seed-load-test --students 200 --events 5 --capacity 1000 --password <password>'
+   cd /opt/cer && sudo -E -u cer env $(cat /etc/cer/app.env | xargs) FLASK_APP=app:create_app venv/bin/flask seed-load-test --students 200 --events 5 --capacity 1000 --password <password>
    ```
 
 3. Keep these browser tabs open for the whole session:
@@ -143,7 +143,7 @@ This runs on your laptop only, never on AWS. It needs Docker from Step 1.
 1. In the same Session Manager window as Step 1, run:
 
    ```
-   sudo -u cer bash -c 'set -a; . /etc/cer/app.env; cd /opt/cer; FLASK_APP="app:create_app" venv/bin/flask clean-load-test'
+   cd /opt/cer && sudo -E -u cer env $(cat /etc/cer/app.env | xargs) FLASK_APP=app:create_app venv/bin/flask clean-load-test
    ```
 
 2. Open the Learner Lab page. Screenshot the credit used: `22-credit-end.png`.

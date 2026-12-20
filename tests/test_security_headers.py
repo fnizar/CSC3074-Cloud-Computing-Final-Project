@@ -16,3 +16,7 @@ def test_policy_blocks_framing_and_plugins_but_allows_s3_images(client):
     assert "frame-ancestors 'none'" in csp
     assert "object-src 'none'" in csp
     assert "https://*.amazonaws.com" in csp
+
+
+def test_poster_preview_blob_images_are_allowed(client):
+    assert "blob:" in client.get("/").headers["Content-Security-Policy"].split("img-src")[1].split(";")[0]
