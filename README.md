@@ -140,7 +140,7 @@ privately as described in [SECURITY.md](SECURITY.md).
 | **Nuha Nizar** | Application and data: Flask app, database design, S3/SQS integration, testing, release tooling |
 | **Jaimelynn Wong** | Cloud architecture and security: AWS infrastructure, networking, scaling, monitoring |
 
-Originally built for CSC3074 Cloud Computing at Sunway University.
+
 
 ## License
 
